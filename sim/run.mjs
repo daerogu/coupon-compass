@@ -13,7 +13,7 @@ import { loadHost } from './host.mjs';
 import { rng, catalogStats, makeTraits, makeUtility, makeSurvey, UTILITY_VERSION } from './agents.mjs';
 
 export const SIM_VERSION = 'sim-1.0';
-const CLIENT_VERSION = 'web-v5.1';
+const CLIENT_VERSION = 'web-v6.1';
 const BUDGET = 10000;                         // 가상 예산 10,000엔(≈145,000원) — 웹과 같음
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 export const CLOCK = { t: Date.parse('2026-12-10T00:00:00Z') };   // 엔진 안 Date.now()가 읽는 시뮬레이션 시계
@@ -34,15 +34,18 @@ function args() {
 }
 
 // ---------- 체험 1회 ----------
-export function simulateSession(H, st, idx, runId, seed, t0) {
+// opt(점검 실험 전용, sim/checks.mjs): profile(t, r) 숨은 성향 덮어쓰기 · survey(t, r) 설문 덮어쓰기 · shift {at, profile} 둘러보기 도중 취향 바꾸기 · extra(t, viewed, topIds, r) 분야 필터로 찾아본 후보 · debug 리포트 세부 기록.
+// 본 실험(run.mjs)은 opt 없이 부르며, 이때는 난수 소비 순서가 v5.1과 같다.
+export function simulateSession(H, st, idx, runId, seed, t0, opt = {}) {
   let h = 2166136261; for (const ch of runId) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);   // 실행 ID를 섞어 실행끼리 ID·성향이 겹치지 않게(같은 실행을 다시 돌리면 같은 값 → 멱등)
   const r = rng((h ^ Math.imul(seed, 1000003) ^ Math.imul(idx + 1, 2654435761)) >>> 0);
   const items = H.CATALOG.items, BY = H.RECO.BY;
   const traits = makeTraits(r, st);
-  const util = makeUtility(traits, items, st, r);
+  if (opt.profile) opt.profile(traits, r);
+  let util = makeUtility(traits, items, st, r);
   const sid = `${runId}-${String(idx + 1).padStart(4, '0')}`;
   let clock = t0; CLOCK.t = clock; const tick = (lo = 20, hi = 90) => { clock += (lo + r() * (hi - lo)) * 1000; CLOCK.t = clock; return new Date(clock).toISOString(); };
-  const S = { survey: makeSurvey(traits, r, H.RECO.REGIONS), events: [], saved: [], cart: [], confirmedIds: [], exposures: [], budget: BUDGET };
+  const S = { survey: opt.survey ? opt.survey(traits, r) : makeSurvey(traits, r, H.RECO.REGIONS), events: [], saved: [], cart: [], confirmedIds: [], exposures: [], budget: BUDGET };
   const out = { session: null, survey: null, exposures: [], events: [], result: null, agent: { agent_id: `${sid}-a`, traits } };
   const started = new Date(clock).toISOString();
   if (S.survey) out.survey = { session_id: sid, genres: S.survey.genres, price: S.survey.price, min_rate: S.survey.rate, region: S.survey.region, priority: S.survey.priority, answered_at: tick(10, 40) };
@@ -74,9 +77,11 @@ export function simulateSession(H, st, idx, runId, seed, t0) {
   // ---- 둘러보기 ----
   const viewed = new Set(); let top = recommend();
   for (let step = 0; step < traits.browse_count; step++) {
+    if (opt.shift && step === opt.shift.at) { opt.shift.profile(traits, r); util = makeUtility(traits, items, st, r); out.shift_exposure = out.exposures.length - 1; }
     const topIds = top.items.map((i) => i.coupon_id);
     const browse = ranked().filter((id) => !viewed.has(id) && !topIds.includes(id)).slice(0, 40);
     const sample = []; while (sample.length < Math.min(10, browse.length)) { const id = r.pick(browse); if (!sample.includes(id)) sample.push(id); }
+    if (opt.extra) opt.extra(traits, viewed, topIds, r).forEach((id) => { if (!sample.includes(id)) sample.push(id); });   // 점검 실험: 웹의 분야 필터처럼 관심 분야 혜택을 직접 찾아봄
     const cands = topIds.filter((id) => !viewed.has(id)).concat(sample); if (!cands.length) break;
     const bonus = Object.fromEntries(topIds.map((id) => [id, 0.3]));
     const id = softPick(cands, bonus), ti = topIds.indexOf(id);
@@ -106,6 +111,7 @@ export function simulateSession(H, st, idx, runId, seed, t0) {
       for (const id of S.cart) { const m = S._meta[id]; log('simulated_purchase', id, { request_id: m.request_id, rank: m.rank, origin_surface: m.surface, surface: 'cart' }); }
       S.confirmedIds = S.cart.slice();
       const rep = H.report(S), P = rep.persona;
+      if (opt.debug) out.debug = { traits_text: (P.traits || []).map((t) => t[0]), compare: rep.compare || [], n_behavior: S.events.filter((e) => e.source === 'web').length };
       log('report_view', null, { surface: 'report' });
       out.result = { session_id: sid, confirmed_at: out.events[out.events.length - 2].event_at, confirmed_ids: S.confirmedIds, spent: rep.spent, budget: BUDGET,
         discount_benefit: rep.discount_benefit, persona_key: P.key || null, persona_provisional: !!P.provisional,

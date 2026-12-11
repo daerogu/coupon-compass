@@ -1,0 +1,48 @@
+{
+  "experiment": "③ 상황별 점검",
+  "seed": 20261212,
+  "per_scenario": 20,
+  "simulator_version": "sim-1.0",
+  "scenarios": {
+    "low_activity": {
+      "label": "행동이 적은 사용자",
+      "n": 20,
+      "errors": 0,
+      "reached_report": 17,
+      "mean_behaviors": 2.3,
+      "provisional_share": 0.471,
+      "last_reco_mode": {
+        "mlp+profile": 20
+      }
+    },
+    "interest_shift": {
+      "label": "둘러보는 도중 관심이 바뀌는 사용자",
+      "n": 20,
+      "errors": 0,
+      "reached_report": 19,
+      "mean_behaviors": 26.6,
+      "provisional_share": 0.211,
+      "top5_A_at_shift": 0.45,
+      "top5_A_last": 0.28,
+      "top5_B_at_shift": 0.1,
+      "top5_B_last": 0.31,
+      "note": "둘러보기 8번째에 주력 분야를 A → B로 바꿈(분야 필터로 관심 분야를 직접 찾아봄). 추천 상위 5개 중 A·B 분야 비율을 바뀌는 시점과 마지막에 비교"
+    },
+    "survey_mismatch": {
+      "label": "설문과 실제 취향이 다른 사용자",
+      "n": 20,
+      "errors": 0,
+      "reached_report": 19,
+      "mean_behaviors": 19.55,
+      "provisional_share": 0.474,
+      "top5_survey_first": 0.27,
+      "top5_survey_last": 0.2,
+      "top5_real_first": 0.12,
+      "top5_real_last": 0.4,
+      "mean_outside_survey_axis": 97.368,
+      "report_flags_difference_share": 1,
+      "judged_discover": 10,
+      "note": "실제로는 X 분야를 좋아하지만 설문에는 Y 분야를 고름"
+    }
+  }
+}
