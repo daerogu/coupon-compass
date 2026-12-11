@@ -7,251 +7,210 @@
     "sessions": 300,
     "survey_answered": 0.883,
     "views_per_session": 7.397,
-    "saves_per_session": 4.193,
-    "confirmed": 0.913,
-    "items_per_confirmed": 2.883,
+    "saves_per_session": 4.18,
+    "confirmed": 0.903,
+    "items_per_confirmed": 2.852,
     "exposures": 2519,
-    "events": 5331
+    "events": 5290
   },
   "exp2": {
     "slots": {
       "고정 칸(1위)": {
         "n_cards": 2519,
-        "view_rate": 0.1,
-        "save_rate": 0.062,
-        "purchase_rate": 0.013
+        "view_rate": 0.102,
+        "save_rate": 0.058,
+        "purchase_rate": 0.014
       },
       "고정 칸(2위)": {
         "n_cards": 2519,
         "view_rate": 0.098,
-        "save_rate": 0.056,
+        "save_rate": 0.052,
         "purchase_rate": 0.011
       },
       "고정 칸(3위)": {
         "n_cards": 2519,
-        "view_rate": 0.079,
-        "save_rate": 0.04,
-        "purchase_rate": 0.01
+        "view_rate": 0.072,
+        "save_rate": 0.039,
+        "purchase_rate": 0.008
       },
       "고정 칸(4위)": {
         "n_cards": 2519,
-        "view_rate": 0.075,
-        "save_rate": 0.044,
-        "purchase_rate": 0.01
+        "view_rate": 0.068,
+        "save_rate": 0.036,
+        "purchase_rate": 0.012
       },
       "탐색 칸(5번째)": {
         "n_cards": 2519,
-        "view_rate": 0.075,
-        "save_rate": 0.037,
-        "purchase_rate": 0.013
+        "view_rate": 0.073,
+        "save_rate": 0.042,
+        "purchase_rate": 0.005
       }
     },
     "explore_by_novelty": {
       "낮음": {
         "n_cards": 836,
-        "view_rate": 0.074,
-        "save_rate": 0.032,
-        "purchase_rate": 0.012
+        "view_rate": 0.08,
+        "save_rate": 0.047,
+        "purchase_rate": 0.005
       },
       "중간": {
         "n_cards": 828,
         "view_rate": 0.074,
         "save_rate": 0.042,
-        "purchase_rate": 0.017
+        "purchase_rate": 0.005
       },
       "높음": {
         "n_cards": 855,
-        "view_rate": 0.076,
-        "save_rate": 0.035,
-        "purchase_rate": 0.011
+        "view_rate": 0.065,
+        "save_rate": 0.039,
+        "purchase_rate": 0.005
       }
     },
-    "coverage_all": 0.876,
+    "coverage_all": 0.871,
     "coverage_fixed4_only": 0.613,
     "note": "추천 목록에 들어간 카드 수가 분모입니다(가상 사용자는 화면이 없음). 탐색 칸 비교는 기술통계이며 정책의 인과 효과가 아닙니다."
   },
   "exp3": {
-    "n": 274,
+    "n": 271,
     "correlations": [
       {
         "label": "가격 민감도 ↔ 가격대 축",
         "expected": "음(−)",
-        "spearman": -0.234,
+        "spearman": -0.235,
         "ci95": [
-          -0.346,
-          -0.116
+          -0.35,
+          -0.118
         ]
       },
       {
         "label": "할인 민감도 ↔ 할인율 축",
         "expected": "양(+)",
-        "spearman": 0.258,
+        "spearman": 0.249,
         "ci95": [
-          0.145,
-          0.366
+          0.138,
+          0.355
         ]
       },
       {
         "label": "계획 성향 ↔ 예산 사용 축",
         "expected": "양(+)",
-        "spearman": 0.253,
+        "spearman": 0.24,
         "ci95": [
-          0.135,
-          0.359
+          0.13,
+          0.354
         ]
       },
       {
         "label": "새 혜택 수용 ↔ 설문 밖 분야 축(설문 응답자)",
         "expected": "양(+)",
-        "spearman": 0.065,
+        "spearman": 0.07,
         "ci95": [
-          -0.071,
-          0.197
+          -0.058,
+          0.19
         ],
-        "n": 244
+        "n": 240
       }
     ],
     "persona": {
-      "focus": {
-        "n": 72,
-        "share": 0.263,
-        "provisional": 0,
+      "discover": {
+        "n": 53,
+        "share": 0.196,
+        "provisional": 19,
         "mean_traits": {
-          "price_sensitivity": 0.496,
-          "discount_sensitivity": 0.476,
-          "novelty_preference": 0.414,
-          "planning_tendency": 0.607,
-          "preference_concentration": 0.462
+          "price_sensitivity": 0.503,
+          "discount_sensitivity": 0.471,
+          "novelty_preference": 0.392,
+          "planning_tendency": 0.509,
+          "preference_concentration": 0.541
         }
       },
-      "discover": {
-        "n": 54,
-        "share": 0.197,
-        "provisional": 18,
+      "focus": {
+        "n": 53,
+        "share": 0.196,
+        "provisional": 0,
         "mean_traits": {
-          "price_sensitivity": 0.539,
-          "discount_sensitivity": 0.501,
-          "novelty_preference": 0.399,
-          "planning_tendency": 0.521,
-          "preference_concentration": 0.49
+          "price_sensitivity": 0.506,
+          "discount_sensitivity": 0.489,
+          "novelty_preference": 0.382,
+          "planning_tendency": 0.566,
+          "preference_concentration": 0.485
         }
       },
       "smart": {
         "n": 48,
-        "share": 0.175,
-        "provisional": 22,
+        "share": 0.177,
+        "provisional": 17,
         "mean_traits": {
-          "price_sensitivity": 0.546,
-          "discount_sensitivity": 0.482,
-          "novelty_preference": 0.388,
-          "planning_tendency": 0.418,
-          "preference_concentration": 0.497
+          "price_sensitivity": 0.564,
+          "discount_sensitivity": 0.479,
+          "novelty_preference": 0.395,
+          "planning_tendency": 0.464,
+          "preference_concentration": 0.45
         }
       },
       "hunter": {
-        "n": 36,
-        "share": 0.131,
-        "provisional": 5,
+        "n": 46,
+        "share": 0.17,
+        "provisional": 9,
         "mean_traits": {
-          "price_sensitivity": 0.432,
-          "discount_sensitivity": 0.576,
-          "novelty_preference": 0.379,
+          "price_sensitivity": 0.42,
+          "discount_sensitivity": 0.569,
+          "novelty_preference": 0.39,
           "planning_tendency": 0.481,
-          "preference_concentration": 0.512
-        }
-      },
-      "careful": {
-        "n": 24,
-        "share": 0.088,
-        "provisional": 13,
-        "mean_traits": {
-          "price_sensitivity": 0.487,
-          "discount_sensitivity": 0.504,
-          "novelty_preference": 0.37,
-          "planning_tendency": 0.288,
-          "preference_concentration": 0.572
+          "preference_concentration": 0.492
         }
       },
       "planner": {
-        "n": 19,
-        "share": 0.069,
+        "n": 30,
+        "share": 0.111,
         "provisional": 1,
         "mean_traits": {
-          "price_sensitivity": 0.402,
-          "discount_sensitivity": 0.458,
-          "novelty_preference": 0.361,
-          "planning_tendency": 0.762,
-          "preference_concentration": 0.479
+          "price_sensitivity": 0.449,
+          "discount_sensitivity": 0.489,
+          "novelty_preference": 0.367,
+          "planning_tendency": 0.756,
+          "preference_concentration": 0.484
+        }
+      },
+      "careful": {
+        "n": 22,
+        "share": 0.081,
+        "provisional": 16,
+        "mean_traits": {
+          "price_sensitivity": 0.497,
+          "discount_sensitivity": 0.496,
+          "novelty_preference": 0.396,
+          "planning_tendency": 0.286,
+          "preference_concentration": 0.547
         }
       },
       "balanced": {
-        "n": 19,
-        "share": 0.069,
-        "provisional": 10,
+        "n": 15,
+        "share": 0.055,
+        "provisional": 9,
         "mean_traits": {
-          "price_sensitivity": 0.472,
+          "price_sensitivity": 0.494,
           "discount_sensitivity": 0.521,
-          "novelty_preference": 0.338,
-          "planning_tendency": 0.305,
-          "preference_concentration": 0.464
+          "novelty_preference": 0.463,
+          "planning_tendency": 0.195,
+          "preference_concentration": 0.465
         }
       },
       "premium": {
-        "n": 2,
-        "share": 0.007,
-        "provisional": 1,
+        "n": 4,
+        "share": 0.015,
+        "provisional": 2,
         "mean_traits": {
-          "price_sensitivity": 0.203,
-          "discount_sensitivity": 0.549,
-          "novelty_preference": 0.553,
-          "planning_tendency": 0.454,
-          "preference_concentration": 0.461
+          "price_sensitivity": 0.336,
+          "discount_sensitivity": 0.51,
+          "novelty_preference": 0.425,
+          "planning_tendency": 0.513,
+          "preference_concentration": 0.519
         }
       }
     },
-    "provisional_rate": 0.255,
+    "provisional_rate": 0.269,
     "cases": [
-      {
-        "session_id": "main-300-s20261212-0004",
-        "traits": {
-          "preference_concentration": 0.064,
-          "price_sensitivity": 0.567,
-          "discount_sensitivity": 0.535,
-          "region": "수도권",
-          "region_weight": 0.96,
-          "browse_count": 3,
-          "novelty_preference": 0.793,
-          "planning_tendency": 0.484,
-          "survey_answered": false,
-          "choice_temperature": 0.5
-        },
-        "top_genres": [
-          [
-            "레슨",
-            0.2196
-          ],
-          [
-            "건강·의료",
-            0.2154
-          ],
-          [
-            "기타",
-            0.0984
-          ]
-        ],
-        "survey": null,
-        "n_views": 3,
-        "confirmed": 3,
-        "persona": "focus",
-        "provisional": false,
-        "axes": {
-          "rate": 74,
-          "price": 24,
-          "field": 0,
-          "field_kind": "genre_diversity",
-          "budget": 56
-        }
-      },
       {
         "session_id": "main-300-s20261212-0001",
         "traits": {
@@ -302,6 +261,47 @@
           "field": 100,
           "field_kind": "outside_survey",
           "budget": 19
+        }
+      },
+      {
+        "session_id": "main-300-s20261212-0005",
+        "traits": {
+          "preference_concentration": 0.378,
+          "price_sensitivity": 0.915,
+          "discount_sensitivity": 0.921,
+          "region": "충청·강원",
+          "region_weight": 0.807,
+          "browse_count": 2,
+          "novelty_preference": 0.335,
+          "planning_tendency": 0.542,
+          "survey_answered": false,
+          "choice_temperature": 0.5
+        },
+        "top_genres": [
+          [
+            "네일·아이",
+            0.2496
+          ],
+          [
+            "에스테",
+            0.1342
+          ],
+          [
+            "기타",
+            0.1283
+          ]
+        ],
+        "survey": null,
+        "n_views": 2,
+        "confirmed": 3,
+        "persona": "focus",
+        "provisional": false,
+        "axes": {
+          "rate": 86,
+          "price": 21,
+          "field": 0,
+          "field_kind": "genre_diversity",
+          "budget": 48
         }
       },
       {

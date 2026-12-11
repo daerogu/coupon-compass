@@ -132,12 +132,17 @@ class Engine:
             out.append((best, round(float(bv), 4)))
         return out
 
-    def diversify(self, S, k, lam):
-        """장르 다양성 재정렬: 순위 백분위 − λ × (이미 뽑힌 같은 장르 수). λ=0이면 점수순 그대로 (검증셋에서 λ=0.02 선택)"""
+    def diversify(self, S, k, lam, cap=0):
+        """장르 다양성 재정렬: 순위 백분위 − λ × (이미 뽑힌 같은 장르 수). λ=0이면 점수순 그대로 (검증셋에서 λ=0.02 선택)
+        cap: 한 분야가 차지할 수 있는 최대 칸 수(웹 v6.1, 0이면 제한 없음). 다른 분야 후보가 없을 때만 넘긴다(engine.js와 동일)"""
         P = self.rank_pct(S); valid = S > -1e8; cnt = {}; chosen = []
         for _ in range(min(k, int(valid.sum()))):
             adj = P - lam * np.array([cnt.get(g, 0) for g in self.genre]); adj[~valid] = -1e9; adj[chosen] = -1e9
-            j = int(np.argmax(adj)); chosen.append(j); cnt[self.genre[j]] = cnt.get(self.genre[j], 0) + 1
+            j = int(np.argmax(adj))
+            if cap:
+                capped = adj.copy(); capped[[cnt.get(g, 0) >= cap for g in self.genre]] = -1e9
+                if capped.max() > -1e8: j = int(np.argmax(capped))
+            chosen.append(j); cnt[self.genre[j]] = cnt.get(self.genre[j], 0) + 1
         return chosen
 
     # ---------- v4.1 추천 정책 (ml/src/run_web_policy.py에서 웹 점수 기준으로 검증·선정) ----------
@@ -163,8 +168,12 @@ class Engine:
         pol = self.policy_for(mode); lam_d = self.M.get('diversity_lambda', 0.0); valid = S > -1e8
         T = float(pol.get('T', 1.0)); explore = None; cond = None
         if pol['name'] == 'W4':
-            top = self.diversify(S, k - 1, lam_d)
+            top = self.diversify(S, k - 1, lam_d, int(self.M.get('web_genre_cap') or 0))
             pool = valid.copy(); pool[top] = False
+            cap = int(self.M.get('web_genre_cap') or 0)
+            if cap:   # 탐색 칸도 같은 분야 상한을 지킨다(후보가 남을 때만, engine.js와 동일)
+                cc = np.bincount(self.genre[top], minlength=self.ng); capped = pool & (cc[self.genre] < cap)
+                if capped.any(): pool = capped
             if len(top) == k - 1 and pool.any():
                 views = np.bincount([self.genre[self.idx[e['coupon_id']]] for e in events
                                      if e['event_type'] == 'view' and e['coupon_id'] in self.idx], minlength=self.ng).astype(float)

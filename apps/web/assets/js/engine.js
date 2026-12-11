@@ -95,14 +95,19 @@
       return { S: rm.map(function (v, i) { return v + al * rp[i] + tie[i]; }), X: f.X, mlp: sm, mode: 'mlp+profile', k: f.k }; }
     return { S: sm.map(function (v, i) { return v + tie[i]; }), X: f.X, mlp: sm, mode: 'mlp', k: f.k };
   };
-  Engine.prototype.diversify = function (S, k, lam) {
+  // cap: 한 분야가 차지할 수 있는 최대 칸 수(웹 v6.1, 0이면 제한 없음). 다른 분야 후보가 없을 때만 넘긴다(scorer.py와 동일)
+  Engine.prototype.diversify = function (S, k, lam, cap) {
     var P = rankPct(S), g = this.cat.map(function (c) { return c.g; }), cnt = {}, chosen = [], nValid = S.filter(function (v) { return v > -1e8; }).length;
     for (var r = 0; r < Math.min(k, nValid); r++) {
-      var best = -1, bv = -Infinity;
+      var best = -1, bv = -Infinity, bestAny = -1, bvAny = -Infinity;
       for (var i = 0; i < S.length; i++) {
         if (S[i] <= -1e8 || chosen.indexOf(i) >= 0) continue;
-        var v = P[i] - lam * (cnt[g[i]] || 0); if (v > bv) { bv = v; best = i; }
+        var v = P[i] - lam * (cnt[g[i]] || 0);
+        if (v > bvAny) { bvAny = v; bestAny = i; }
+        if (cap && (cnt[g[i]] || 0) >= cap) continue;
+        if (v > bv) { bv = v; best = i; }
       }
+      if (best < 0) best = bestAny;
       chosen.push(best); cnt[g[best]] = (cnt[g[best]] || 0) + 1;
     }
     return chosen;
@@ -132,8 +137,10 @@
     var T = usePolicy ? pol.T : 1.0, explore = -1, cond = null, top;
     if (k > 20) top = S.map(function (v, i) { return i; }).filter(function (i) { return S[i] > -1e8; }).sort(function (a, b) { return S[b] - S[a] || a - b; }).slice(0, k);
     else if (usePolicy) {
-      top = this.diversify(S, k - 1, lam);
-      var pool = S.map(function (v, i) { return v > -1e8 && top.indexOf(i) < 0; });
+      top = this.diversify(S, k - 1, lam, this.M.web_genre_cap || 0);
+      var pool = S.map(function (v, i) { return v > -1e8 && top.indexOf(i) < 0; }), cap = this.M.web_genre_cap || 0;
+      if (cap) { var gc = this.cat.map(function (c) { return c.g; }), cc = {}; top.forEach(function (i) { cc[gc[i]] = (cc[gc[i]] || 0) + 1; });   // 탐색 칸도 같은 분야 상한을 지킨다(후보가 남을 때만)
+        var capped = pool.map(function (p, i) { return p && (cc[gc[i]] || 0) < cap; }); if (capped.some(Boolean)) pool = capped; }
       if (top.length === k - 1 && pool.some(Boolean)) {
         var g = this.cat.map(function (c) { return c.g; }), views = new Array(this.M.n_genres).fill(0), V = 0;
         events.forEach(function (e) { if (e.event_type === 'view' && self.idx[e.coupon_id] !== undefined) { views[g[self.idx[e.coupon_id]]] += 1; V += 1; } });

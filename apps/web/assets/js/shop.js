@@ -237,8 +237,8 @@
         now.map(function(id,j){var i=base.indexOf(id),tag=i<0?'<span class="mv nw">NEW</span>':((i-j)>0?'<span class="mv up">▲'+(i-j)+'</span>':((i-j)<0?'<span class="mv dn">▼'+(j-i)+'</span>':''));return '<li>'+esc(B[id].title)+' '+tag+'</li>';}).join('')+'</ol></div>';
     }
     return '<details class="why"><summary>왜 이 혜택들인가요?</summary><div class="in">'+
-      '<p class="why1">'+esc(SUM[top])+'</p>'+list+change+
-      '<details class="why sub2"><summary>추천은 어떻게 계산하나요?</summary><div class="in"><p class="muted" style="margin:0">미리 학습해 둔 AI 모델에 지금까지의 설문과 행동을 넣어 점수를 다시 매겨요. 모델을 새로 학습하지는 않아요. 비슷한 분야만 몰리지 않게 순서를 조금 조정하고, 다섯 번째 칸은 평소와 다른 혜택을 확률적으로 골라 보여 줘요.</p>'+
+      '<p class="why1">'+esc(SUM[top])+'</p><p class="muted" style="margin:-4px 0 8px;font-size:13px">다양한 분야를 보여 드리려고 같은 분야는 5칸 중 2칸까지만 넣어요.</p>'+list+change+
+      '<details class="why sub2"><summary>추천은 어떻게 계산하나요?</summary><div class="in"><p class="muted" style="margin:0">미리 학습해 둔 AI 모델에 지금까지의 설문과 행동을 넣어 점수를 다시 매겨요. 모델을 새로 학습하지는 않아요. 다양한 분야를 보여 드리려고 같은 분야는 5칸 중 2칸까지만 넣고, 다섯 번째 칸은 평소와 다른 혜택을 확률적으로 골라 보여 줘요.</p>'+
       '<p class="muted" style="margin:6px 0 0">카드마다 붙은 이유는 정보를 하나씩 빼 봤을 때 점수가 가장 많이 떨어지는 항목이에요. 점수가 왜 높은지를 보여 줄 뿐, 실제로 살 이유를 뜻하지는 않아요.</p></div></details></div></details>';
   }
 
