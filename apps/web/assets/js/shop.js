@@ -18,9 +18,10 @@
   function won(n){return (Math.round(n*KRW/100)*100).toLocaleString()+'원';}
   /* v6.1 쿠폰 이름: 「지역 + 업종 + 정가(원) + 이용권」. 정가만큼 쓰는 쿠폰이라는 뜻이 이름에서 보이게 한다(택배는 「상품 ○원 상당」) */
   function man(n){var v=Math.round(n*KRW/1000)*1000,m=Math.floor(v/10000),t=Math.round((v%10000)/1000);return (m?m+'만':'')+(t?(m?' ':'')+t+'천':'')+'원';}
-  var CAPN={'택배':'상품','기타':'생활 서비스','통신 강좌':'온라인 강좌'};
-  window.CATALOG.items.forEach(function(c){c.title=c.region==='전국 배송'?'전국 배송 '+(CAPN[c.capsule]||c.capsule)+' '+man(c.price)+' 상당':c.region_kr+' '+(CAPN[c.capsule]||c.capsule)+' '+man(c.price)+' 이용권';});
-  function useHow(c){return c.region==='전국 배송'?won(c.disc)+'에 사면 '+won(c.price)+' 상당의 상품을 집으로 받아요.':won(c.disc)+'에 사면 '+c.region_kr+' '+(CAPN[c.capsule]||c.capsule)+'에서 '+won(c.price)+'만큼 쓸 수 있어요.';}
+  var CAPN={'기타':'생활 서비스','통신 강좌':'온라인 강좌'};
+  function place(c){return c.region==='전국 배송'?'온라인 쇼핑':c.region_kr+' '+(CAPN[c.capsule]||c.capsule);}   /* 택배형 쿠폰은 화면에서 「온라인 쇼핑」 */
+  window.CATALOG.items.forEach(function(c){c.title=place(c)+' '+man(c.price)+' 이용권';});
+  function useHow(c){return won(c.disc)+'에 사면 '+place(c)+'에서 '+won(c.price)+'만큼 쓸 수 있어요.';}
   function hsh(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return Math.abs(h);}
   /* v4.5.1: 같은 카테고리라도 카드 그림이 겹치지 않게 변형을 늘림(쿠폰 ID로 고정 배정). 호텔은 세부 유형(료칸·민박 vs 호텔)에 맞춤 */
   var VAR={food:['food','food2','food3','food4','food5','food6'],delivery:['delivery','delivery2','delivery3','delivery4','delivery5'],hair:['hair','hair2'],relax:['relax','relax2'],nail:['nail','nail2']};
@@ -137,22 +138,36 @@
     var seen=false; try{seen=localStorage.getItem('cc_tut_v1')==='1';}catch(e){}
     if(!seen) tutorial();
   }
-  /* ---------- v6.1 이용 방법(설문 직후 한 번, 지갑 바 「이용 방법」으로 다시 보기) ---------- */
+  /* ---------- v6.1 이용 방법: 설문 직후 한 번(지갑 바 「?」로 다시 보기)
+     실제 첫 추천 1위 쿠폰과 실제 화면 요소(지갑 바·쿠폰 카드·상세)로 3단계를 보여 준다. 세.모.쿠처럼 ①→③ 순서로 선명해지고 설명이 남는다. */
+  var tutTimers=[];
   function tutorial(){
-    var ex={full:50000,pay:25000}, B0=won(BUDGET_());
-    var p1='<div class="tp"><div class="tp-w"><span>나의 가상 예산</span><b>'+B0+'</b></div>'+[0,1,2].map(function(i){return '<div class="tp-row"><i class="c'+i+'"></i><span><em></em><em class="s"></em></span></div>';}).join('')+'<div class="tp-btn">장바구니 확인</div></div>';
-    var p2='<div class="tp"><div class="tp-img"><span class="tp-tap">TAP</span></div><b class="tp-t">음식점 5만원 이용권</b><b class="tp-r">50% 할인</b><div class="tp-why"><b>나에게 추천한 이유</b><em></em><em></em><em class="s"></em></div></div>';
-    var p3='<div class="tp tp3"><span>할인 전 가격</span><b class="g">'+ex.full.toLocaleString()+'원</b><span>구매 가격</span><b class="a">'+ex.pay.toLocaleString()+'원</b><i>↓</i><div class="tp-use"><b>'+ex.full.toLocaleString()+'원</b><span>만큼 이용</span></div></div>';
-    var st=[[p1,'내 예산으로 둘러보기','가상 예산 '+B0+' 안에서 마음에 드는 혜택을 장바구니에 담아요. 남은 예산은 위쪽에서 볼 수 있어요.'],
-      [p2,'궁금한 쿠폰 눌러 보기','쿠폰을 누르면 자세한 내용과 추천 이유가 나와요. 둘러보고 ♡ 저장할수록 추천이 나에게 맞춰 바뀌어요.'],
-      [p3,'쿠폰 이해하기','쿠폰은 할인가로 사서 정가만큼 쓰는 이용권이에요. 5만원 이용권을 25,000원에 사면 그 가게에서 5만원어치를 쓸 수 있어요.']];
-    $('#modal').innerHTML='<div class="tut"><h2 id="mt">이렇게 이용해요</h2><div class="tut-steps">'+st.map(function(x,i){return '<div class="tut-s"><p class="tut-k">STEP 0'+(i+1)+'</p>'+x[0]+'<b>'+x[1]+'</b><p>'+x[2]+'</p></div>';}).join('')+'</div>'+
-      '<p class="tut-end"><b>마음에 드는 혜택을 자유롭게 골라 보세요.</b><br>고른 혜택을 확정하면 나의 소비 성향 리포트를 받아요.</p>'+
+    var r; try{r=recs('discover');}catch(e){r=recs('popular');}
+    var it=r.items[0], id=it.coupon_id, c=B[id], sh=SHOWN[r.request_id]&&SHOWN[r.request_id][id], reason=(sh&&sh.reason)||it.reason||'';
+    var inert=function(h){return h.replace(/ data-(id|open|surface|rid|rank|heart|cart)="[^"]*"/g,'');};
+    var w0='<div class="tw"><div><div class="lbl">나의 남은 가상 예산</div><div class="amt">'+won(BUDGET_())+'</div></div><span class="tw-cart">장바구니</span></div>';
+    var p1=w0+'<div class="tpc">'+inert(card(id,{surface:'tutorial'}))+'</div>';
+    var p2='<div class="tdet"><div class="tdet-ph">'+img(c)+'</div><p class="sub">'+esc(G(c.genre))+'</p><h4>'+esc(c.title)+'</h4>'+
+      '<div class="pr"><span class="rt">'+c.rate+'%</span><span class="won">'+won(c.disc)+'</span><s>'+won(c.price)+'</s></div>'+
+      (reason?'<div class="reason2 tpulse"><b>추천 이유</b> · '+esc(reason)+'</div>':'')+'</div>';
+    var p3='<div class="tcal"><p class="tc-n">'+esc(c.title)+'</p><span>정가</span><b class="g">'+won(c.price)+'</b><span>구매 가격 ('+c.rate+'% 할인)</span><b class="a">'+won(c.disc)+'</b><i>↓</i>'+
+      '<div class="tc-use"><b>'+won(c.price)+'</b><span>'+esc(place(c))+'에서 사용</span></div></div>';
+    var st=[[p1,'① 내 예산으로 담기','가상 예산 '+won(BUDGET_())+' 안에서 마음에 드는 쿠폰을 장바구니에 담아요. 남은 예산은 위쪽에 계속 보여요.'],
+      [p2,'② 쿠폰 눌러 보기','쿠폰을 누르면 추천 이유와 자세한 내용이 나와요. 둘러보고 ♡ 저장할수록 추천이 나에게 맞춰 바뀌어요.'],
+      [p3,'③ 쿠폰 이해하기','쿠폰은 할인가로 사서 정가만큼 쓰는 이용권이에요. 이 쿠폰은 '+won(c.disc)+'에 사서 '+place(c)+'에서 '+won(c.price)+'만큼 써요.']];
+    $('#modal').innerHTML='<div class="tut"><div class="tut-h"><h2 id="mt">이렇게 이용해요</h2><button class="btn" type="button" id="tutre">다시 보기</button></div>'+
+      '<div class="tut-steps">'+st.map(function(x){return '<figure class="ph-cell tut-cell"><div class="phone"><i class="ph-notch"></i><div class="ph-scr">'+x[0]+'</div></div><figcaption><b>'+x[1]+'</b><span>'+x[2]+'</span></figcaption></figure>';}).join('')+'</div>'+
+      '<p class="tut-end"><b>마음에 드는 쿠폰을 자유롭게 골라 보세요.</b><br>고른 쿠폰을 확정하면 나의 소비 성향 리포트를 받아요.</p>'+
       '<button class="btn primary tut-go" type="button" id="tutgo">혜택 탐색 시작하기</button><p class="tut-note">가상 예산이라 실제 결제는 없어요.</p></div>'+
       '<button class="btn x" type="button" id="mc" aria-label="닫기">✕</button>';
     $('#modal').classList.add('is-tut'); $('#ov').hidden=false;
-    function done(){try{localStorage.setItem('cc_tut_v1','1');}catch(e){} $('#modal').classList.remove('is-tut'); $('#ov').hidden=true;}
-    $('#tutgo').onclick=done; $('#mc').onclick=done; $('#tutgo').focus();
+    function play(){tutTimers.forEach(clearTimeout);tutTimers=[];var cells=[].slice.call(document.querySelectorAll('.tut-cell'));
+      if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){cells.forEach(function(x){x.classList.add('on');});return;}
+      cells.forEach(function(x){x.classList.remove('on');});
+      cells.forEach(function(x,i){tutTimers.push(setTimeout(function(){x.classList.add('on');var sc=x.parentNode;if(sc.scrollWidth>sc.clientWidth+4&&sc.scrollTo)sc.scrollTo({left:x.offsetLeft-sc.offsetLeft-12,behavior:'smooth'});},250+i*900));});}
+    play();
+    function done(){tutTimers.forEach(clearTimeout);try{localStorage.setItem('cc_tut_v1','1');}catch(e){} $('#modal').classList.remove('is-tut'); $('#ov').hidden=true;}
+    $('#tutgo').onclick=done; $('#mc').onclick=done; $('#tutre').onclick=play; try{$('#tutgo').focus({preventScroll:true});}catch(e){}
   }
 
   /* ---------- 추천 홈 ---------- */
@@ -356,7 +371,7 @@
       if(sh){reason=sh.reason;fact=sh.fact;}else{try{var r=recs('discover');var it=r.items.filter(function(i){return i.coupon_id===id;})[0];if(it){reason=it.reason;fact=it.fact||'';}}catch(e){}}} /* 저장 직후에도 화면에 보인 카드의 이유 유지 */
     St.log('view',id,ctxMeta(ctx)); if(!S().openedDetail) St.set({openedDetail:true});
     var saved=S().saved.indexOf(id)>=0, inC=S().cart.indexOf(id)>=0, over=!inC&&c.disc>left();
-    $('#modal').innerHTML='<div class="ph">'+img(c)+'</div><div class="bd"><div class="sub">'+esc(G(c.genre))+' · '+esc(c.capsule)+'</div><h2 id="mt">'+esc(c.title)+'</h2>'+
+    $('#modal').innerHTML='<div class="ph">'+img(c)+'</div><div class="bd"><div class="sub">'+esc(G(c.genre))+(c.region==='전국 배송'||G(c.genre)===c.capsule?'':' · '+esc(CAPN[c.capsule]||c.capsule))+'</div><h2 id="mt">'+esc(c.title)+'</h2>'+
       '<div class="pc"><div class="pr"><span class="rt" style="font-size:20px">'+c.rate+'%</span><span class="won" style="font-size:20px">'+won(c.disc)+'</span><s>'+won(c.price)+'</s></div></div>'+
       '<p class="howto">'+esc(useHow(c))+'</p>'+
       (reason?'<div class="reason2"><b>추천 이유</b> · '+esc(reason)+(fact?'<br><b>내 활동과 관련</b> · '+esc(fact):'')+'</div>':'')+

@@ -214,35 +214,41 @@ details.why.sub2 summary{font-weight:600;font-size:13px;color:var(--muted)}
 @keyframes tapPulse{0%{box-shadow:0 0 0 0 rgba(79,195,179,.7)}70%{box-shadow:0 0 0 12px rgba(79,195,179,0)}100%{box-shadow:0 0 0 0 rgba(79,195,179,0)}}
 @media(prefers-reduced-motion:reduce){.pc .taphint{animation:none}}
 .wallet nav .howbtn{width:34px;min-height:34px;padding:0;border-radius:50%;border:1.5px solid var(--line);color:var(--muted);font-weight:700}
-/* v6.1 이용 방법(튜토리얼) */
-.modal2.is-tut{max-width:940px;display:block}
-.tut{padding:26px 24px 20px;display:grid;gap:16px;justify-items:center;text-align:center}
-.tut h2{font-size:1.3rem}
-.tut-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%}
-@media(max-width:700px){.tut-steps{grid-template-columns:1fr}.tut{padding:22px 16px 16px}}
-.tut-s{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;text-align:left;align-content:start;background:var(--bg)}
-.tut-s>b{font-size:15px}.tut-s>p{font-size:13.5px;color:var(--ink-2);line-height:1.55;margin:0}
-.tut-k{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin:0}
-.tp{border:2px solid #9AA9BC;border-radius:22px;padding:14px 12px;background:var(--surface);display:grid;gap:8px;max-width:210px;width:100%;margin:2px auto 4px;min-height:236px;align-content:start}
-@media(max-width:700px){.tp{min-height:0}}
-.tp-w{background:var(--real-soft);border-radius:10px;padding:8px;text-align:center;display:grid}
-.tp-w span{font-size:11px;color:var(--real)}.tp-w b{font-size:18px;color:var(--real)}
-.tp-row{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:8px;padding:6px}
-.tp-row i{width:30px;height:26px;border-radius:6px;background:#B8DCD3}.tp-row i.c1{background:#EADBC6}.tp-row i.c2{background:#CBD9E8}
-.tp-row span{display:grid;gap:4px;flex:1}.tp-row em,.tp-why em{display:block;height:5px;border-radius:9px;background:#6B7A90;width:85%}.tp-row em.s,.tp-why em.s{width:50%;background:var(--real)}
-.tp-btn{background:#12756B;color:#fff;border-radius:9px;padding:7px;font-size:12.5px;font-weight:700;text-align:center}
-.tp-img{height:76px;border-radius:10px;background:#B8DCD3;position:relative}
-.tp-tap{position:absolute;right:8px;bottom:8px;font-family:var(--font-mono);font-size:10px;font-weight:700;background:#fff;color:#12756B;border-radius:99px;padding:3px 7px;box-shadow:0 0 0 0 rgba(18,117,107,.5);animation:tapPulse 1.6s ease-out infinite}
-.tp-t{font-size:13px}.tp-r{font-size:18px;color:#12756B}
-.tp-why{background:var(--real-soft);border-radius:10px;padding:8px;display:grid;gap:5px}.tp-why b{font-size:11.5px;color:var(--real)}.tp-why em{background:#7DBEB2}
-.tp3{text-align:center;justify-items:center;gap:3px}
-.tp3 span{font-size:11.5px;color:var(--muted)}.tp3 b.g{font-size:17px;color:var(--muted);text-decoration:line-through}.tp3 b.a{font-size:22px;color:#12756B}
-.tp3 i{font-style:normal;font-size:20px;color:#12756B;line-height:1}
-.tp-use{background:var(--real-soft);border-radius:10px;padding:8px 14px;display:grid}.tp-use b{font-size:18px;color:var(--real)}.tp-use span{color:var(--real)}
+/* v6.1 이용 방법: 실제 화면 요소를 휴대폰 3장에 담아 ①→③ 순서로 선명하게(세.모.쿠와 같은 .phone·.ph-cell) */
+.modal2.is-tut{max-width:980px;display:block}
+.tut{padding:24px 22px 20px;display:grid;gap:16px;justify-items:center;text-align:center}
+.tut-h{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.tut-h h2{font-size:1.3rem}
+.tut-h .btn{padding:6px 12px;font-size:13px}
+.tut-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%}
+.tut .ph-cell{grid-template-columns:1fr;justify-items:center;gap:12px;text-align:left}
+.tut .ph-cell figcaption{max-width:250px}
+.tut .ph-cell figcaption b{font-size:15px}.tut .ph-cell figcaption span{font-size:13.5px}
+.tut .phone{--u:9.8px}
+.tut .ph-scr{font-size:13px;background:var(--bg);padding:30px 9px 9px;display:grid;gap:8px;align-content:start;overflow:hidden}
+.tw{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tw .lbl{font-size:10.5px;color:var(--muted)}.tw .amt{font-size:16px;font-weight:700}
+.tw-cart{font-size:11px;font-weight:700;background:var(--navy);color:var(--navy-ink);border-radius:8px;padding:4px 8px}
+.tpc .pc{cursor:default;gap:4px}.tpc .pc .ph{aspect-ratio:16/10;border-radius:12px}.tpc .pc h3{font-size:13.5px}.tpc .pc .cat{font-size:11px}
+.tpc .pc .add{animation:tapPulse 1.6s ease-out infinite;border-color:#12756B;color:#12756B}
+.tpc .pc .heart{width:28px;height:28px;font-size:14px}
+.tdet{display:grid;gap:6px;text-align:left}
+.tdet-ph{height:96px;border-radius:12px;overflow:hidden}.tdet-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tdet .sub{font-size:11px;margin:0}.tdet h4{font-size:14px;line-height:1.35}
+.tdet .pr .rt,.tdet .pr .won{font-size:15px}
+.tdet .reason2{font-size:12px;line-height:1.5;padding:8px 10px}
+.tpulse{animation:tapPulse 1.6s ease-out infinite}
+.tcal{display:grid;justify-items:center;gap:3px;text-align:center;background:var(--surface);border-radius:14px;padding:12px 8px}
+.tcal .tc-n{font-size:12.5px;font-weight:700;margin:0 0 6px;color:var(--ink)}
+.tcal span{font-size:11.5px;color:var(--muted)}
+.tcal b.g{font-size:16px;color:var(--muted);text-decoration:line-through}.tcal b.a{font-size:22px;color:#12756B}
+.tcal i{font-style:normal;font-size:20px;color:#12756B;line-height:1.2}
+.tc-use{background:var(--real-soft);border-radius:10px;padding:8px 12px;display:grid;gap:2px}.tc-use b{font-size:18px;color:var(--real)}.tc-use span{color:var(--real);font-size:11.5px}
 .tut-end{margin:0;font-size:14px;color:var(--ink-2)}.tut-end b{color:var(--ink);font-size:15px}
-.tut-go{width:100%;max-width:520px;padding:13px;font-size:15px;background:#12756B;border-color:#12756B;color:#fff}
-.tut-note{margin:-6px 0 0;font-size:12px;color:var(--muted)}
-.tut .btn.tut-go{background:#12756B;border-color:#12756B;color:#fff;justify-content:center;text-align:center;display:flex}
+.tut .btn.tut-go{width:100%;max-width:520px;padding:13px;font-size:15px;background:#12756B;border-color:#12756B;color:#fff;justify-content:center;display:flex}
 .tut .btn.tut-go:hover{filter:brightness(1.08)}
-.tut .tp{height:244px;min-height:0}
-@media(max-width:700px){.tut .tp{height:auto}}
+.tut-note{margin:-6px 0 0;font-size:12px;color:var(--muted)}
+@media(max-width:760px){.tut{padding:20px 12px 16px}.tut-steps{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;justify-items:stretch}
+  .tut .ph-cell{scroll-snap-align:center}}
+.tdet .pr{display:flex;gap:6px;align-items:baseline}.tdet .pr .rt{color:var(--sale);font-weight:700}.tdet .pr .won{font-weight:700}.tdet .pr s{font-size:11.5px;color:var(--muted)}
+@media(max-width:760px){.tut-h{padding-right:52px;justify-content:flex-start;width:100%}.tut .phone{--u:9px}}

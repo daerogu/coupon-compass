@@ -49,7 +49,7 @@
     return '<div class="dex'+(me?' has-me':'')+'">'+ORDER.map(function(k){var T=TYPES[k];
       return '<div class="dc'+(k===me?' me':'')+'">'+art(k,{prov:k===me&&!!provMe})+(k===me?'<span class="me-tag">'+esc(label||'나의 유형')+'</span>':'')+'<h4>'+esc(T.name)+'</h4><p>'+esc(T.desc)+'</p><p class="rule">조건: '+esc(T.rule)+'</p><div class="tg">'+T.tag.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div></div>';}).join('')+'</div>';}
   /* v5.1 화면 표시용 분야명(내부 키는 그대로) */
-  var GLMAP={'에스테':'피부·에스테틱','릴랙세이션':'마사지·릴랙스','네일·아이':'네일·속눈썹','헤어 살롱':'헤어·미용실','호텔·료칸':'숙박(호텔·료칸)'};
+  var GLMAP={'택배·배송':'온라인 쇼핑','에스테':'피부·에스테틱','릴랙세이션':'마사지·릴랙스','네일·아이':'네일·속눈썹','헤어 살롱':'헤어·미용실','호텔·료칸':'숙박(호텔·료칸)'};
   window.CC_GL=function(g){return GLMAP[g]||g;};
   window.CC_PERSONA={TYPES:TYPES,ORDER:ORDER.slice(0,7),COLORS:COL,icon:icon,art:art,dex:dex};
 })();

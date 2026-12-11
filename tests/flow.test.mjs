@@ -21,9 +21,9 @@ d.querySelector('input[name=g][value="음식"]').checked = true;
 d.querySelector('input[name=region][value="수도권"]').checked = true;
 q('#f').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
 // v6.1: 설문 직후 이용 방법 3단계 → 닫으면 다시 안 뜸 · 쿠폰 이름에 #번호 없음 · 첫 카드 안내
-assert.ok(!q('#ov').hidden && d.querySelectorAll('#modal .tut-s').length === 3, '설문 직후 이용 방법 3단계');
+assert.ok(!q('#ov').hidden && d.querySelectorAll('#modal .tut-cell').length === 3 && d.querySelectorAll('#modal .tut-cell .pc').length === 1, '설문 직후 이용 방법 3단계');
 click(q('#tutgo')); assert.ok(q('#ov').hidden && w.localStorage.getItem('cc_tut_v1') === '1', '이용 방법 닫으면 기록');
-assert.ok([...d.querySelectorAll('.pc h3')].every(h => !/#\d/.test(h.textContent) && /(이용권|상당)$/.test(h.textContent)), '쿠폰 이름: 지역·업종·정가 이용권');
+assert.ok([...d.querySelectorAll('.pc h3')].every(h => !/#\d/.test(h.textContent) && /이용권$/.test(h.textContent)), '쿠폰 이름: 지역·업종·정가 이용권');
 assert.ok(q('.pgrid.top5 .pc .taphint') && q('.pgrid.top5 .pc .seewhy'), '첫 추천 카드에 「눌러서 추천 이유 보기」');
 const top = () => [...d.querySelectorAll('.pgrid.top5 .pc')];
 assert.equal(top().length, 5, 'Top-5 카드 5개');

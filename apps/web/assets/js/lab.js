@@ -99,7 +99,7 @@
     var stack='<div class="chart"><svg viewBox="0 0 720 150" role="img" aria-label="구간별 구매 장르 구성">'+gsplit.map(function(g,i){var x=150,y=10+i*42,acc=0,cols=[NAVY,GOLD,TEAL,'#7C8DA6','#B4452B','#D6DDE7'];
       var parts=genres.map(function(n){return g.v.genre_share[n]||0;});parts.push(1-parts.reduce(function(a,b){return a+b;},0));
       return '<text x="140" y="'+(y+20)+'" font-size="12.5" text-anchor="end">'+esc(['학습(MLP 창)','검증','테스트'][i])+'</text>'+parts.map(function(p,j){var w=520*p,r='<rect x="'+(x+acc)+'" y="'+(y+6)+'" width="'+w+'" height="22" fill="'+cols[j]+'"/>'+(p>0.06?'<text x="'+(x+acc+w/2)+'" y="'+(y+21)+'" font-size="11" text-anchor="middle" fill="#fff">'+(p*100).toFixed(0)+'%</text>':'');acc+=w;return r;}).join('');}).join('')+'</svg></div>'+
-      '<p class="ci">왼쪽부터 '+genres.join(' · ')+' · 그 외. 음식은 '+pr(tr.genre_share['음식'],0)+' → '+pr(va.genre_share['음식'],0)+' → '+pr(te.genre_share['음식'],0)+'로, 기타는 '+pr(tr.genre_share['기타'],0)+' → '+pr(va.genre_share['기타'],0)+' → '+pr(te.genre_share['기타'],0)+'로 바뀌었습니다.</p>';
+      '<p class="ci">왼쪽부터 '+genres.map(function(n){return n==='택배·배송'?'온라인 쇼핑':n;}).join(' · ')+' · 그 외. 음식은 '+pr(tr.genre_share['음식'],0)+' → '+pr(va.genre_share['음식'],0)+' → '+pr(te.genre_share['음식'],0)+'로, 기타는 '+pr(tr.genre_share['기타'],0)+' → '+pr(va.genre_share['기타'],0)+' → '+pr(te.genre_share['기타'],0)+'로 바뀌었습니다.</p>';
     return '<section class="exp"><h3>원본 데이터 점검</h3><div class="kpi">'+kp.map(function(k){return '<div><b>'+k[0]+'</b><span>'+k[1]+'</span></div>';}).join('')+'</div>'+
       '<ul><li>'+esc(L.verify.raw_recount)+'</li><li>'+esc(L.verify.pop_independent)+'</li><li>'+esc(L.verify.integrity)+'</li></ul>'+
       (raw.length?tbl(['원본 파일','행 수','바이트','SHA-256'],raw,{num:[1,2]}):'')+'<p class="ci">원본 CSV는 Kaggle 데이터라 저장소에 넣지 않고, 같은 파일인지 해시로 확인합니다. 점검에 쓴 스크립트는 <code>ml/verify/</code>에 있습니다.</p></section>'+
@@ -166,7 +166,7 @@
   }});
 
   /* ===== 4 Segments (v6.0) ===== */
-  var SG=window.CC_SEGMENTS, GN=function(g){return {'에스테':'피부·에스테틱','릴렉세이션':'마사지·릴랙스','네일·아이':'네일·속눈썹','헤어':'헤어·미용실'}[g]||g;};
+  var SG=window.CC_SEGMENTS, GN=function(g){return {'택배·배송':'온라인 쇼핑','에스테':'피부·에스테틱','릴렉세이션':'마사지·릴랙스','네일·아이':'네일·속눈썹','헤어':'헤어·미용실'}[g]||g;};
   if(SG) panes.push({id:'segment',t:'고객군별 쿠폰 선호도',h:'누가 어떤 쿠폰을 샀나',p:'회원을 성별과 연령대로 10개 고객군으로 나누고, 고객군마다 구매가 어느 분야에 몰렸는지 지도로 그렸습니다. 같은 할인이라도 끌리는 쿠폰이 사람마다 다르다는 문제의식을 데이터로 확인하는 탭입니다.',html:function(){
     var abl=function(sp){var a=R.ablation.filter(function(x){return x.split===sp&&x.metric==='전체'&&/인구통계/.test(x.variant);})[0];return a?a.dHR5:null;};
     var sig=SG.segments.map(function(s){var best=SG.genres.filter(function(g){return s.count[g]>=100;}).sort(function(a,b){return s.lift[b]-s.lift[a];});return {s:s,g:best.slice(0,2)};});
@@ -179,7 +179,7 @@
     '<section class="exp"><h3>고객군 × 분야 히트맵</h3><div class="ctrl">보기 '+seg('segMode',[['share','구매 비중'],['lift','전체 평균 대비(배)']],'share')+'</div><div id="segHeat"></div>'+
       '<p class="ci">분야는 전체 구매 비중이 큰 순서입니다. 빗금 칸은 구매가 30건 미만이라 비율이 흔들릴 수 있는 칸입니다(건강·의료, 뷰티는 전체 구매의 0.1%대).</p></section>'+
     '<section class="exp"><h3>무엇이 보이나</h3><ul>'+
-      '<li><b>공통 분모</b>: 모든 고객군에서 택배·배송과 음식이 1·2위권입니다(전체 비중 '+pr(SG.overall['택배·배송'],0)+', '+pr(SG.overall['음식'],0)+'). 인기순 목록이 누구에게나 비슷하게 보이는 이유입니다.</li>'+
+      '<li><b>공통 분모</b>: 모든 고객군에서 온라인 쇼핑과 음식이 1·2위권입니다(전체 비중 '+pr(SG.overall['택배·배송'],0)+', '+pr(SG.overall['음식'],0)+'). 인기순 목록이 누구에게나 비슷하게 보이는 이유입니다.</li>'+
       '<li><b>여성 20~30대</b>: 네일·속눈썹, 헤어·미용실, 피부·에스테틱 같은 뷰티 계열이 평균의 약 2~4배입니다. 나이가 들수록 이 배수가 줄고 택배·배송 비중이 커집니다(여성 50대 이상 47~49%).</li>'+
       '<li><b>남성 20~30대</b>: 기프트카드와 기타 쿠폰이 평균보다 많습니다. 40대부터는 레저·음식, 50대 이상은 숙박이 두드러집니다(60대 이상 '+(function(){var s=SG.segments.filter(function(x){return x.sex==='남성'&&x.age==='60대 이상';})[0];return s.lift['숙박'].toFixed(1);})()+'배).</li>'+
       '<li><b>가격대</b>: 나이가 많을수록 한 번에 사는 쿠폰 가격이 올라갑니다(남성 구매가 중앙값 '+n0(SG.segments[5].med_price)+'엔 → '+n0(SG.segments[9].med_price)+'엔). 평균 할인율은 '+SG.segments[5].mean_rate+'% → '+SG.segments[9].mean_rate+'%로 오히려 조금 낮습니다. 나이가 많을수록 할인 폭보다 가격대가 높은 쿠폰을 더 샀다는 뜻입니다.</li></ul>'+
