@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coupon Compass 설계 문서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--s2:#EAEFF5;--ink:#14233B;--ink2:#3A4A63;--muted:#5A6679;--line:#D6DDE7;--accent:#B87F08;--accent-soft:#FBF0D4;--real:#12756B;--real-soft:#DDF1EE}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1626;--surface:#16233A;--s2:#1D2D48;--ink:#E8EDF5;--ink2:#C3CDDC;--muted:#9AA8BF;--line:#2A3A55;--accent:#F0B93A;--accent-soft:#3A2F12;--real:#4FC3B3;--real-soft:#12332F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;padding:0 16px}
+main{max-width:1000px;margin:0 auto;padding:40px 0 80px}
+h1{font-size:2rem;margin:0 0 6px;line-height:1.3}h2{font-size:1.35rem;margin:48px 0 10px;padding-top:12px;border-top:1px solid var(--line)}h3{font-size:1.05rem;margin:24px 0 6px}
+p{margin:6px 0}.muted{color:var(--muted)}.mono,code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em}
+code{background:var(--s2);padding:1px 5px;border-radius:4px}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:18px 0;columns:2;font-size:.92rem}
+nav.toc a{color:var(--ink);text-decoration:none;display:block}nav.toc a:hover{text-decoration:underline}
+@media(max-width:640px){nav.toc{columns:1}}
+figure{margin:16px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:8px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--s2);white-space:nowrap}tr:last-child td{border-bottom:0}
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:8px 14px;border-radius:6px;margin:12px 0;font-size:.92rem}
+.main-row{background:var(--real-soft)}
+ul{margin:6px 0;padding-left:1.2em}
+</style>
+</head>
+<body>
+<main>
+<p class="muted mono">Coupon Compass · 인공지능과 추천시스템 기말 프로젝트 · 설계 문서 v4.5.5 (2026-12-05 · v1 2026-11-13)</p>
+<h1>세부 구현 방식과 모델 설계</h1>
+<p>이 문서는 결과(무엇이 나왔나)가 아니라 <b>어떻게 만들었나</b>를 다룹니다. 데이터 처리, 평가 프로토콜, 쿠폰 유형 설계, 모델별 설계와 하이퍼파라미터, feature 정의, 웹 추론 흐름, API·DB, 검증 방법을 정리했습니다. 결과 수치는 <code>docs/RESULTS.md</code>와 웹 소개 페이지에 있습니다.</p>
+
+<h3>버전별 결정</h3>
+<div class="tbl"><table>
+<thead><tr><th>버전</th><th>결정과 기능</th><th>이유</th></tr></thead><tbody>
+<tr><td>중간보고서</td><td>Ponpare 쿠폰을 주제로 확정, 설문 선호와 실제 선택을 비교하는 리포트 기획, 시간순 평가 계획, 목업 사이트</td><td>실제 다수 사용자의 반응 로그가 있어 여러 기법을 같은 조건으로 비교할 수 있음</td></tr>
+<tr><td>v3</td><td>매일 12시 판매 중 쿠폰을 후보로 한 시간순 평가 틀, 고전·신경망 기법 비교, 속성 기반 Feature-MLP를 메인으로 선정(검증 기준), 신규 사용자 실험, 브라우저 추론 엔진과 체험 웹</td><td>쿠폰 수명이 짧아(중앙값 3일) ID보다 속성으로 점수를 내야 새 쿠폰을 추천할 수 있음</td></tr>
+<tr><td>v4</td><td>음성 샘플에서 학습 정답 제외, 가격 구간·후보 처리의 시점 누출 차단, 같은 사용자의 행동 수만 바꾸는 실험(C-2), 특징 묶음을 빼고 다시 학습하는 Ablation, 확률 노출 정책 P1~P4와 검증 선택 규칙</td><td>평가 신뢰성 확보, 「Top-k 대신 확률 분포로 노출」 피드백 반영</td></tr>
+<tr><td>v4.1</td><td>웹에 정책 W4 적용(상위 4개 고정 + 1칸 확률 추출), 카드별 추천 비중과 선택 확률 기록, 브라우저·서버 엔진이 같은 결과를 내도록 맞춤</td><td>검증한 정책을 서비스에 그대로 옮기고, 나중에 노출 효과를 볼 수 있게</td></tr>
+<tr><td>v4.2</td><td>체험 흐름 완성(추천 → 탐색 → 가상 예산 모의구매 → 소비 성향 리포트), 노출과 행동을 잇는 로그, 확정한 모의구매만 리포트에 반영, 소비 성향 8유형·4축 규칙과 잠정 판정, 희소 장르 「더 보기」 줄</td><td>자기 기준을 돌아보는 서비스 목적, 적은 데이터로 성향을 단정하지 않기</td></tr>
+<tr><td>v4.3–4.4</td><td>성능 차이 원인 분석(세그먼트·부트스트랩·실패 사례)과 연구 인사이트 페이지, 문제를 「나에게 맞는 혜택 / 나는 무엇을 기준으로 고르나」로 재정리, 할인 금액을 「정가 대비 할인 혜택」으로 표기</td><td>결과 해석의 근거, 절약이 아니라 합리적 선택을 돕는 서비스 철학</td></tr>
+<tr><td>v4.5</td><td>실험실 페이지, 사용자-일 결과와 원본 해시 공개, LightGBM 테스트 우위의 원인 추적(90% 할인 쿠폰, 모델 선택에는 미사용), 노출 기록이 없는 원천 데이터의 한계 명시, 체험 화면 개선</td><td>재현성, 불리한 결과도 그대로 공개</td></tr>
+<tr><td>v4.5.2</td><td>추천 이유에 실제 활동과의 관련 한 줄 추가, 저장 재반영·찜 판정 시점 수정, 로그·DB 설계(사람·가상 사용자 구분, 체험 평가 3문항)</td><td>개인화가 사용자 눈에 보이게, 온라인 검증 준비</td></tr>
+<tr><td>v4.5.4</td><td>User-CF(쿠폰 ID·유형) 기준 모델 추가, 수업 주차별 대응표와 코드·참고 노트북 역할 정리</td><td>수업 기법 비교를 빠짐없이, 수업 내용과 구현의 연결을 분명히</td></tr>
+<tr><td>v4.5.5</td><td>추천 이유를 모델 점수 근거와 실제 활동 사실로 구분, 확정 취소를 장바구니 빼기와 다른 이벤트로, 웹 정책 검증과 가중치 내보내기의 설정 출처 통일(web_params.py), 사용자-일 결과에 User-CF 포함, 재현 가이드(REPRODUCE.md)와 결과 비교 도구</td><td>설명의 정확성, 누구나 같은 결과를 재현</td></tr>
+</tbody></table></div>
+<p class="muted">테스트 결과는 v3 단계에서 이미 확인했기 때문에, v4 이후 모든 선택(정책 T·λ<sub>d</sub>·λ<sub>e</sub> 포함)은 검증 구간에서만 했고 테스트 기반 재조정은 하지 않았습니다.</p>
+<nav class="toc" aria-label="목차">
+<a href="#s1">1. 전체 구조</a><a href="#s2">2. 데이터와 전처리</a><a href="#s3">3. 평가 프로토콜 (실험 A~F)</a><a href="#s4">4. 쿠폰 유형(타입) 설계</a>
+<a href="#s5">5. 모델별 설계</a><a href="#s6">6. 메인 모델: Feature-MLP</a><a href="#s7">7. Feature 사전 (34개)</a><a href="#s8">8. 웹 추론 흐름</a>
+<a href="#s9">9. 추천 이유 산출</a><a href="#s10">10. API·DB 설계</a><a href="#s11">11. 누수 방지와 검증</a><a href="#s13">12. 수업 개념과의 대응</a><a href="#s14">13. 확률 탐색 정책</a><a href="#s15">14. 웹 서비스 구조</a><a href="#s12">15. 파일 지도</a>
+</nav>
+
+<h2 id="s1">1. 전체 구조</h2>
+<p>오프라인에서 Ponpare 로그로 모델을 비교·학습하고, 고른 모델의 가중치를 JSON으로 내보내 웹과 API가 같은 계산으로 추론합니다. 웹은 서버 없이도 동작하고, API·DB는 체험 로그를 모을 때만 붙습니다.</p>
+<figure>
+<svg viewBox="0 0 960 360" role="img" aria-label="오프라인 학습 파이프라인이 model_web.json을 만들고, 브라우저 엔진과 API가 같은 파일로 추론하며, API가 Supabase에 로그를 쓴다">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-size="12" fill="currentColor" stroke="currentColor">
+<text x="20" y="24" font-weight="700" stroke="none">오프라인 (ml/)</text>
+<rect x="20" y="40" width="150" height="54" rx="8" fill="none"/><text x="95" y="63" text-anchor="middle" stroke="none">Ponpare CSV</text><text x="95" y="80" text-anchor="middle" stroke="none" font-size="11">조회·구매·쿠폰·사용자</text>
+<rect x="210" y="40" width="150" height="54" rx="8" fill="none"/><text x="285" y="63" text-anchor="middle" stroke="none">prepare_data.py</text><text x="285" y="80" text-anchor="middle" stroke="none" font-size="11">캐시(pickle)</text>
+<rect x="400" y="40" width="170" height="54" rx="8" fill="none"/><text x="485" y="63" text-anchor="middle" stroke="none">core / models</text><text x="485" y="80" text-anchor="middle" stroke="none" font-size="11">이벤트·유형·feature</text>
+<rect x="610" y="20" width="160" height="44" rx="8" fill="none"/><text x="690" y="47" text-anchor="middle" stroke="none">실험 B·C·D, 튜닝</text>
+<rect x="610" y="74" width="160" height="44" rx="8" fill="none"/><text x="690" y="101" text-anchor="middle" stroke="none">export_web_model.py</text>
+<rect x="810" y="20" width="130" height="44" rx="8" fill="none"/><text x="875" y="47" text-anchor="middle" stroke="none">results/*.csv</text>
+<line x1="170" y1="67" x2="208" y2="67" marker-end="url(#a1)"/><line x1="360" y1="67" x2="398" y2="67" marker-end="url(#a1)"/>
+<line x1="570" y1="60" x2="608" y2="44" marker-end="url(#a1)"/><line x1="570" y1="74" x2="608" y2="94" marker-end="url(#a1)"/>
+<line x1="770" y1="42" x2="808" y2="42" marker-end="url(#a1)"/>
+<rect x="590" y="160" width="200" height="54" rx="8" fill="none" stroke="#12756B" stroke-width="2"/><text x="690" y="183" text-anchor="middle" stroke="none" font-weight="700">model_web.json</text><text x="690" y="200" text-anchor="middle" stroke="none" font-size="11">MLP×5·DAE 가중치 + 카탈로그 225개</text>
+<line x1="690" y1="118" x2="690" y2="158" marker-end="url(#a1)"/><text x="698" y="142" stroke="none" font-size="11">2012-06-18 12시 기준 학습·내보내기</text>
+<text x="20" y="260" font-weight="700" stroke="none">온라인 (apps/)</text>
+<rect x="20" y="276" width="200" height="60" rx="8" fill="none"/><text x="120" y="300" text-anchor="middle" stroke="none">브라우저 (Vercel)</text><text x="120" y="318" text-anchor="middle" stroke="none" font-size="11">engine.js · 설문·조회·저장</text>
+<rect x="400" y="276" width="200" height="60" rx="8" fill="none"/><text x="500" y="300" text-anchor="middle" stroke="none">추천 API (Render)</text><text x="500" y="318" text-anchor="middle" stroke="none" font-size="11">FastAPI · scorer.py</text>
+<rect x="760" y="276" width="180" height="60" rx="8" fill="none"/><text x="850" y="300" text-anchor="middle" stroke="none">Supabase</text><text x="850" y="318" text-anchor="middle" stroke="none" font-size="11">events · exposures</text>
+<path d="M640 214 L180 274" fill="none" marker-end="url(#a1)"/><text x="330" y="236" stroke="none" font-size="11">같은 가중치 로드</text>
+<line x1="660" y1="214" x2="540" y2="274" marker-end="url(#a1)"/>
+<line x1="220" y1="296" x2="398" y2="296" stroke-dasharray="5 4" marker-end="url(#a1)"/><text x="309" y="288" text-anchor="middle" stroke="none" font-size="11">로그 POST (배포 시)</text>
+<line x1="600" y1="306" x2="758" y2="306" stroke-dasharray="5 4" marker-end="url(#a1)"/><text x="679" y="298" text-anchor="middle" stroke="none" font-size="11">service role insert</text>
+</g></svg>
+<figcaption>그림 1. 학습과 추론의 분리. 점선은 배포 시에만 생기는 경로이며 현재 데모는 브라우저 안에서 추론하고 기록은 탭에만 남깁니다. 브라우저 엔진과 API 엔진은 같은 JSON을 읽고, 결과가 같은지 테스트로 확인합니다.</figcaption>
+</figure>
+
+<h2 id="s2">2. 데이터와 전처리</h2>
+<div class="tbl"><table>
+<thead><tr><th>원본 파일</th><th>사용 컬럼</th><th>처리</th></tr></thead><tbody>
+<tr><td>coupon_list_train</td><td>장르, 정가·할인가·할인율, 판매 시작/종료, 사용 기간, 지역(현)</td><td>쿠폰 속성·후보 생성. 판매 시작·종료는 99.9%가 12:00</td></tr>
+<tr><td>coupon_visit_train</td><td>사용자, 조회 쿠폰, 시각, 세션, 구매 여부</td><td>PURCHASE_FLG=0인 행만 조회 이벤트(가중치 0.2). 속성 없는 쿠폰(11%)은 모든 모델의 행동 이력에서 제외(신규 사용자의 첫 활동 시각 판정에만 사용)</td></tr>
+<tr><td>coupon_detail_train</td><td>사용자, 쿠폰, 구매 시각</td><td>구매 이벤트(가중치 1.0)이자 평가 정답. 같은 사용자·쿠폰 중복 구매는 집합으로 1회 처리</td></tr>
+<tr><td>coupon_area_train</td><td>쿠폰별 사용 가능 현</td><td>사용자 거주 현이 쿠폰 사용 지역에 포함되는지 feature</td></tr>
+<tr><td>user_list</td><td>거주 현, 연령, 성별</td><td>지역 일치·사용자 feature (웹에서는 설문 지역, 연령·성별은 평균값)</td></tr>
+</tbody></table></div>
+<p><b>이벤트 테이블:</b> 조회와 구매를 <code>(사용자, 쿠폰, 시각, 구매여부, 가중치)</code>로 합치고 시각순 정렬합니다. 모든 사용자 이력은 추천 시점 t 이전 이벤트만 쓰며, 가중치에 시간 감쇠 <code>exp(−경과일/60)</code>를 곱합니다. 60은 반감기가 아니라 시간 상수로 60일 전 행동이 약 37%가 되며(반감기 약 42일), 코드 변수명 HALF와 웹 모델 필드 half_life_days는 동결된 파일이라 이름만 그대로 둡니다.</p>
+
+<h2 id="s3">3. 평가 프로토콜</h2>
+<figure>
+<svg viewBox="0 0 960 250" role="img" aria-label="학습 데이터는 2012년 6월 10일 이전, 검증은 6월 10일부터 16일, 테스트는 6월 17일부터 22일이며, 매일 12시 추천 후 24시간 구매를 정답으로 본다. 신규 사용자 실험은 5월 1일 이전 데이터로만 학습한다">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-size="12" fill="currentColor" stroke="currentColor">
+<line x1="30" y1="90" x2="930" y2="90" marker-end="url(#a3)"/>
+<rect x="30" y="66" width="560" height="24" fill="none"/><text x="310" y="83" text-anchor="middle" stroke="none">학습 데이터 (2011-07 ~)</text>
+<rect x="590" y="66" width="170" height="24" fill="none"/><text x="675" y="83" text-anchor="middle" stroke="none">검증 06.10~16</text>
+<rect x="760" y="66" width="150" height="24" fill="none" stroke="#12756B" stroke-width="2"/><text x="835" y="83" text-anchor="middle" stroke="none" font-weight="700">테스트 06.17~22</text>
+<line x1="420" y1="40" x2="420" y2="110" stroke-dasharray="4 3"/><text x="420" y="34" text-anchor="middle" stroke="none">05-01 (실험 C 학습 마감)</text>
+<rect x="470" y="100" width="120" height="16" fill="none" stroke-dasharray="3 3"/><text x="530" y="128" text-anchor="middle" stroke="none" font-size="11">검증용 MLP 학습 28일 (05.13~06.09)</text>
+<text x="30" y="150" font-weight="700" stroke="none">하루 단위 (실험 B)</text>
+<line x1="60" y1="190" x2="900" y2="190"/>
+<line x1="200" y1="176" x2="200" y2="204"/><text x="200" y="222" text-anchor="middle" stroke="none">t = 12:00</text>
+<rect x="60" y="174" width="140" height="10" fill="none"/><text x="130" y="170" text-anchor="middle" stroke="none" font-size="11">t 이전 이력만 입력</text>
+<rect x="200" y="194" width="400" height="10" fill="#12756B" fill-opacity=".25" stroke="#12756B"/><text x="400" y="222" text-anchor="middle" stroke="none">(t, t+24h] 구매 = 정답</text>
+<text x="700" y="186" stroke="none" font-size="11">후보 = t에 판매 중인 쿠폰 전체 (평균 244)</text>
+<text x="700" y="204" stroke="none" font-size="11">모두 남은 판매시간 ≥ 24h (12시 경계)</text>
+</g></svg>
+<figcaption>그림 2. 시간순 분할과 하루 단위 평가 창. 모델 파라미터는 검증·테스트 시작 시점 이전 데이터로만 학습하고, 사용자 표현은 매 t마다 그 이전 이력으로 계산합니다.</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th>실험</th><th>질문</th><th>설계</th><th>지표</th></tr></thead><tbody>
+<tr><td>B (메인)</td><td>미래 시점 실제 추천 상황에서 어떤 기법이 맞히나</td><td>위 그림. 결과를 당일 시작 쿠폰(구매 이력 없음)과 기존 쿠폰으로 나눠 보고</td><td>HitRate@5, NDCG@5, Top-5 장르 수, 추천된 후보 비율. 사용자-일 부트스트랩 95% CI(1,000회)</td></tr>
+<tr><td>발견 지표</td><td>이미 본 쿠폰을 빼도 새 혜택을 찾나</td><td>t 이전에 조회·구매한 쿠폰을 후보와 정답에서 모두 제외, 남은 정답이 있는 사용자만 평가</td><td>HitRate@5, NDCG@5</td></tr>
+<tr><td>C (신규 사용자)</td><td>처음 온 사용자에게 몇 번의 행동이면 개인화되나</td><td>2012-05-01 이후 첫 활동 사용자 1,078명을 모든 학습에서 제외. C용 모델은 05-01 이전 데이터만 사용. 사용자별 처음 k개 행동(k=0,1,3,5,10) 직후 τ에 판매 중인 쿠폰을 후보로, (τ, τ+24h] 구매를 정답으로</td><td>HitRate@5, 발견 지표. 사용자를 반으로 나눠 C-val에서 결합 가중치 선택 → C-test 보고</td></tr>
+<tr><td>C-2 (공통 표본)</td><td>같은 사람이 행동이 늘면 좋아지나</td><td>행동 10건 이상인 신규 사용자 89명(발견 대상 31명). 각자의 10번째 행동 직후를 평가 시점 τ10으로 고정하고, 그 시점의 후보·(τ10, τ10+24h] 정답·전역 인기 통계를 모두 고정한 채 모델에 주는 개인 이력만 처음 0/1/3/5/10건으로 바꿈. 관측 창 검사로 2건 제외. 한계: 가린 개인 행동 일부가 고정된 전역 집계에 포함될 수 있음(평균 0.03%, 누출 진단 C2_global_count_leak.csv)</td><td>HitRate@5, 발견 HR, 사용자 부트스트랩 CI</td></tr>
+<tr><td>D (Context Ablation)</td><td>어떤 context가 성능을 만드나</td><td>메인 Feature-MLP 설정 그대로 묶음 하나씩 빼고 <b>재학습</b>: 지역(2) · 최근성(4) · 신선도(3) · 유형(2) · 인구통계(2) · context 전체(9). 판단은 검증 기준</td><td>검증·테스트 HitRate@5 변화</td></tr>
+<tr><td>E (추천 정책)</td><td>확률적 노출이 정확도를 얼마나 잃나</td><td>오프라인: 순수 MLP 점수로 P1~P4(13장). 웹: 실제 웹 점수(행동 0건 결합·관심 프로필)로 W1 vs W4를 모드별로 따로 선택. 10회 추출 평균</td><td>HitRate@5, NDCG@5, Coverage, Top-5 장르 수, 탐색 칸 HR</td></tr>
+<tr><td>A · F</td><td>분할 분포 · 운영 지표</td><td>A: 학습·검증·테스트 사용자·쿠폰·정답 비율 비교(평가는 실제 비율 유지). F: 웹 엔진 추천 1회 시간 200회 반복·모델 크기·RSS</td><td>분포표, ms·KB·MB</td></tr>
+</tbody></table></div>
+
+<h2 id="s4">4. 쿠폰 유형(타입) 설계</h2>
+<p>쿠폰 ID는 수명이 짧아 협업 신호가 쌓이지 않으므로, 속성 조합인 <b>유형</b>을 학습 단위로 씁니다. 최종 추천은 항상 개별 쿠폰 단위입니다.</p>
+<figure>
+<svg viewBox="0 0 960 200" role="img" aria-label="장르, 할인가 4분위, 할인율 4구간 조합에서 학습기간 구매가 30건 미만이면 장르와 가격으로, 그래도 부족하면 장르로 병합해 159개 유형을 만든다">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-size="12" fill="currentColor" stroke="currentColor">
+<rect x="20" y="60" width="210" height="70" rx="8" fill="none"/><text x="125" y="86" text-anchor="middle" stroke="none" font-weight="700">장르 × 가격 × 할인율</text><text x="125" y="104" text-anchor="middle" stroke="none" font-size="11">13 × 4분위 × 4구간 (190개 관측)</text><text x="125" y="120" text-anchor="middle" stroke="none" font-size="11">가격 경계 1,500/2,700/4,800엔</text>
+<rect x="320" y="60" width="180" height="70" rx="8" fill="none"/><text x="410" y="90" text-anchor="middle" stroke="none" font-weight="700">장르 × 가격</text><text x="410" y="108" text-anchor="middle" stroke="none" font-size="11">할인율 구간 병합</text>
+<rect x="590" y="60" width="140" height="70" rx="8" fill="none"/><text x="660" y="90" text-anchor="middle" stroke="none" font-weight="700">장르</text><text x="660" y="108" text-anchor="middle" stroke="none" font-size="11">최종 대체</text>
+<rect x="800" y="60" width="140" height="70" rx="8" fill="none" stroke="#12756B" stroke-width="2"/><text x="870" y="90" text-anchor="middle" stroke="none" font-weight="700">159개 유형</text><text x="870" y="108" text-anchor="middle" stroke="none" font-size="11">사용자×유형 밀도 2.9%</text>
+<line x1="230" y1="95" x2="318" y2="95" marker-end="url(#a4)"/><text x="274" y="86" text-anchor="middle" stroke="none" font-size="11">구매 &lt; 30</text>
+<line x1="500" y1="95" x2="588" y2="95" marker-end="url(#a4)"/><text x="544" y="86" text-anchor="middle" stroke="none" font-size="11">구매 &lt; 30</text>
+<path d="M125 130 L125 170 L870 170 L870 132" fill="none" marker-end="url(#a4)"/><text x="500" y="164" text-anchor="middle" stroke="none" font-size="11">구매 ≥ 30이면 그대로 사용 (각 단계 공통)</text>
+</g></svg>
+<figcaption>그림 3. 희소 칸 병합(backoff). 경계와 병합 여부는 학습기간 데이터만으로 정해 평가기간 정보가 섞이지 않습니다. v3 검증에서 DAE·Item-CF는 원본 190개·장르×가격 52개보다 이 구성이 좋았고, MF는 장르×가격(52개)이 더 높았습니다(results_v3/val_types.csv). 모델마다 다른 유형을 쓰지 않도록 공통 체계로 채택했습니다.</figcaption>
+</figure>
+
+<h2 id="s5">5. 모델별 설계</h2>
+<div class="tbl"><table>
+<thead><tr><th>모델</th><th>수업</th><th>점수 계산</th><th>주요 설정</th><th>신규 사용자 처리</th></tr></thead><tbody>
+<tr><td>인기 (ID)</td><td>3주차</td><td>t 이전 쿠폰별 구매 수 / 조회 수 / 구매 + 0.1×조회</td><td>-</td><td>모두 같은 목록</td></tr>
+<tr><td>인기 (유형)</td><td>3주차</td><td>최근 30일 유형별 구매 수 ÷ 그 기간 시작된 같은 유형 쿠폰 수</td><td>30일 창</td><td>모두 같은 목록</td></tr>
+<tr><td>규칙 기반</td><td>3주차</td><td>최빈 장르 +2, 최빈 가격 4분위 +1, 할인율 ≥ 본인 이력 25분위 +1, + 0.5×정규화 log 인기</td><td>가중치 사전 고정</td><td>인기만</td></tr>
+<tr><td>콘텐츠 기반</td><td>4주차</td><td>쿠폰 벡터 F = 장르 one-hot(13) ⊕ 0.6×가격 4분위 ⊕ 0.6×할인율 4구간 [⊕ 0.6×현 one-hot(47)], 사용자 = Σ(감쇠 가중치×F), 코사인</td><td>+지역 변형</td><td>이력 없으면 인기순</td></tr>
+<tr><td>Item-CF (ID)</td><td>5주차</td><td>전날 0시까지 30일의 사용자×쿠폰 행렬(가중치 상한 3)로 쿠폰 코사인 유사도 → 사용자 이력·유사도 합</td><td>매일 재계산, 자기 유사도 포함/제외 두 변형</td><td>행동 생기면 즉시</td></tr>
+<tr><td>User-CF (ID·유형)</td><td>5주차</td><td>평가일 0시 이전 30일 사용자×쿠폰(유형은 log1p(5w)) 행렬에서 평가 사용자 이력과 코사인 상위 이웃 50명(자기 제외)을 골라, 이웃의 가중치를 유사도로 가중합. 유형은 같은 유형 쿠폰에 같은 점수</td><td>이웃 50명·30일 창(튜닝 없음, Item-CF와 같은 창)</td><td>행동 생기면 즉시</td></tr>
+<tr><td>Item-CF (유형)</td><td>5주차</td><td>사용자×유형 log1p(5w) 행렬의 유형 코사인 → 유형 점수를 쿠폰에 부여</td><td>-</td><td>행동 생기면 즉시</td></tr>
+<tr><td>BPR-MF (유형)</td><td>6주차</td><td>유형 벡터 Q·bias 학습(BPR 손실, 학습 정답을 제외한 negative 1:1, 미해결 표본 제외), 사용자 벡터는 Q 고정 후 BPR로 fold-in. 사용자×유형 행렬에서 행동이 있었던 칸만 쓰고 가중치 크기는 손실에 쓰지 않음</td><td>d=64, 80 epoch, lr 0.05, L2 0.001, fold-in 60 step</td><td>fold-in (행동 0건이면 bias)</td></tr>
+<tr><td>Denoising AE (유형)</td><td>11주차</td><td>입력 = 사용자 유형 분포(합 1), 30% 무작위 마스킹 2배 증강 → 은닉 64 ReLU → 원래 분포 복원(MSE). 수업 실습의 Masked BCE와 달리 안 본 유형의 0도 손실에 포함되는 한계</td><td>scikit-learn MLPRegressor, early stopping</td><td>벡터만 넣으면 추론 (0건이면 학습된 사전 분포)</td></tr>
+<tr><td>NCF: GMF·MLP·NeuMF (유형)</td><td>10주차</td><td>사용자 ID 임베딩 × 유형 임베딩. GMF = 원소곱, MLP = 연결 후 32-16-8 ReLU, NeuMF = 둘을 연결해 출력층. BCE + 학습 정답을 제외한 음성 4개(미해결 표본 제외)</td><td>d=16, Adam 2e-3, 12 epoch, batch 4096 (JAX)</td><td>학습에 없던 사용자 → 유형 인기 (평가 사용자의 95~98%는 학습에 존재)</td></tr>
+<tr><td>GRU 순차 (유형)</td><td>12주차</td><td>사용자별 행동을 시간순 유형 토큰으로 바꿔 최근 30개 → 다음 유형 예측(softmax). 대조군: 시퀀스 순서를 무작위로 섞어 같은 구조로 학습·추론</td><td>임베딩 32, 은닉 64, Adam 3e-3, 4 epoch, 30 토큰 창 (JAX)</td><td>이력만 있으면 추론 (ID 불필요)</td></tr>
+<tr class="main-row"><td>Feature-MLP ★</td><td>9·10주차</td><td>6장 참고</td><td>64-32 ReLU, sigmoid, L2 0.01, 5시드 평균</td><td>설문 가상 프로필 + 행동 feature</td></tr>
+<tr><td>LightGBM (참고)</td><td>수업 외</td><td>MLP와 같은 34개 feature, 이진 분류</td><td>400 trees, lr 0.03, leaves 31, min_child 50, subsample·colsample 0.8</td><td>MLP와 동일</td></tr>
+<tr><td>Hybrid</td><td>14주차</td><td>모델별 사용자 내 순위 백분위의 가중합 / 모델 점수를 feature로 넣는 stacking</td><td>가중치 {0, 0.5, 1, 2} 격자, 검증 NDCG로 선택</td><td>k별 가중치(실험 C)</td></tr>
+</tbody></table></div>
+<p class="muted">유형 단위 모델의 점수는 같은 유형 쿠폰끼리 같으므로, 동점은 쿠폰 인기로 아주 작게 깨뜨립니다. 이 한계(유형 선호 ≠ 개별 쿠폰 순위)가 Feature-MLP처럼 쿠폰별 속성을 함께 쓰는 모델이 필요한 이유입니다.</p>
+
+<h2 id="s6">6. 메인 모델: Feature-MLP</h2>
+<figure>
+<svg viewBox="0 0 960 300" role="img" aria-label="34개 feature를 log 변환과 표준화한 뒤 64개, 32개 ReLU 은닉층과 sigmoid 출력을 거치며, 서로 다른 시드로 학습한 5개 모델의 평균을 점수로 쓴다">
+<defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-size="12" fill="currentColor" stroke="currentColor">
+<text x="20" y="22" font-weight="700" stroke="none">입력 (사용자 × 후보 쿠폰 1쌍)</text>
+<rect x="20" y="34" width="190" height="44" rx="6" fill="none"/><text x="115" y="53" text-anchor="middle" stroke="none">사용자-쿠폰 관계 9</text><text x="115" y="69" text-anchor="middle" stroke="none" font-size="11">본 쿠폰·프로필·지역·유형</text>
+<rect x="20" y="88" width="190" height="44" rx="6" fill="none"/><text x="115" y="107" text-anchor="middle" stroke="none">쿠폰 속성 8</text><text x="115" y="123" text-anchor="middle" stroke="none" font-size="11">인기·신선도·가격·할인율</text>
+<rect x="20" y="142" width="190" height="44" rx="6" fill="none"/><text x="115" y="161" text-anchor="middle" stroke="none">사용자 4</text><text x="115" y="177" text-anchor="middle" stroke="none" font-size="11">행동 수·구매 수·연령·성별</text>
+<rect x="20" y="196" width="190" height="44" rx="6" fill="none"/><text x="115" y="215" text-anchor="middle" stroke="none">장르 one-hot 13</text><text x="115" y="231" text-anchor="middle" stroke="none" font-size="11">장르별 기본 구매율</text>
+<rect x="260" y="104" width="130" height="64" rx="6" fill="none"/><text x="325" y="128" text-anchor="middle" stroke="none">log1p 4열</text><text x="325" y="146" text-anchor="middle" stroke="none" font-size="11">+ StandardScaler</text>
+<line x1="210" y1="56" x2="258" y2="120" marker-end="url(#a6)"/><line x1="210" y1="110" x2="258" y2="130" marker-end="url(#a6)"/><line x1="210" y1="164" x2="258" y2="142" marker-end="url(#a6)"/><line x1="210" y1="218" x2="258" y2="154" marker-end="url(#a6)"/>
+<rect x="440" y="104" width="100" height="64" rx="6" fill="none"/><text x="490" y="132" text-anchor="middle" stroke="none">Dense 64</text><text x="490" y="150" text-anchor="middle" stroke="none" font-size="11">ReLU</text>
+<rect x="580" y="104" width="100" height="64" rx="6" fill="none"/><text x="630" y="132" text-anchor="middle" stroke="none">Dense 32</text><text x="630" y="150" text-anchor="middle" stroke="none" font-size="11">ReLU</text>
+<rect x="720" y="104" width="90" height="64" rx="6" fill="none"/><text x="765" y="132" text-anchor="middle" stroke="none">Dense 1</text><text x="765" y="150" text-anchor="middle" stroke="none" font-size="11">sigmoid</text>
+<rect x="850" y="96" width="94" height="80" rx="8" fill="none" stroke="#12756B" stroke-width="2"/><text x="897" y="126" text-anchor="middle" stroke="none" font-weight="700">점수</text><text x="897" y="144" text-anchor="middle" stroke="none" font-size="11">5시드 평균</text><text x="897" y="160" text-anchor="middle" stroke="none" font-size="11">구매 가능성</text>
+<line x1="390" y1="136" x2="438" y2="136" marker-end="url(#a6)"/><line x1="540" y1="136" x2="578" y2="136" marker-end="url(#a6)"/><line x1="680" y1="136" x2="718" y2="136" marker-end="url(#a6)"/><line x1="810" y1="136" x2="848" y2="136" marker-end="url(#a6)"/>
+<text x="440" y="214" stroke="none" font-weight="700">학습 데이터</text>
+<text x="440" y="234" stroke="none" font-size="11">기준 시점 이전 28일 × 매일 12시: 그날 구매한 사용자의 정답 쿠폰(양성) + 같은 후보에서 정답을 제외한 음성 10개(재추출)</text>
+<text x="440" y="252" stroke="none" font-size="11">BCE 손실, Adam(lr 1e-3), L2 α=0.01, early stopping(검증 10%, 15회), 시드 0~4로 각각 학습</text>
+<text x="440" y="270" stroke="none" font-size="11">검증으로 고른 설정: log 변환 > 원값, α 1e-2 > 1e-3·3e-2, (64,32) > (128,64), 음성 10 ≈ 20 > 5</text>
+</g></svg>
+<figcaption>그림 4. Feature-MLP 구조. 9주차의 MLP 기반 추천에 10주차에서 다룬 Side Feature(사용자·쿠폰 속성)를 넣어 ID 임베딩 없이 신규 쿠폰·신규 사용자를 처리합니다. 음성 샘플은 학습 편의용 라벨이며 평가는 후보 전체로 합니다.</figcaption>
+</figure>
+<div class="note">ID 임베딩을 쓰지 않은 이유: 정답 구매의 39%가 판매 첫날 쿠폰이고 웹 사용자는 모두 신규라, 쿠폰·사용자 ID 벡터는 추론 시점에 존재하지 않습니다. 대신 "이 사용자가 이 쿠폰을 봤는가", "관심 프로필과 얼마나 비슷한가"처럼 ID 없이 계산되는 관계 feature로 같은 역할을 하게 했습니다.</div>
+
+<h2 id="s7">7. Feature 사전 (34개)</h2>
+<div class="tbl"><table>
+<thead><tr><th>#</th><th>이름</th><th>묶음</th><th>정의 (t 시점, 사용자 u · 후보 쿠폰 c)</th></tr></thead><tbody>
+<tr><td>1</td><td><code>seen_w</code>*</td><td>본 쿠폰</td><td>u가 c에 남긴 이벤트 가중치 합 (조회 0.2, 웹 저장 0.4, 구매 1.0) × 시간 감쇠. 엔진은 모의선택 1.0도 받을 수 있지만, 웹은 모의구매를 모델 입력으로 넣지 않습니다(14장)</td></tr>
+<tr><td>2</td><td><code>seen_n</code></td><td>본 쿠폰</td><td>log(1 + u의 c 이벤트 수)</td></tr>
+<tr><td>3</td><td><code>hrs_last_seen</code>*</td><td>본 쿠폰</td><td>마지막으로 c를 본 뒤 경과 시간(시간), 없으면 720</td></tr>
+<tr><td>4</td><td><code>bought_c</code></td><td>본 쿠폰</td><td>u가 c를 이미 구매했는지 (0/1)</td></tr>
+<tr><td>5</td><td><code>content_cos</code></td><td>관심 프로필</td><td>u의 속성 프로필(Σ감쇠 가중치×쿠폰 벡터)과 c 벡터의 코사인 (4주차 콘텐츠 기반과 같은 정의)</td></tr>
+<tr><td>6</td><td><code>ken_share</code></td><td>지역</td><td>u 이력 가중치 중 c와 같은 현 쿠폰의 비중</td></tr>
+<tr><td>7</td><td><code>pref_in_area</code></td><td>지역</td><td>u의 거주 현(웹: 설문 권역의 대표 현)이 c의 사용 가능 지역에 포함되는지</td></tr>
+<tr><td>8</td><td><code>type_share</code></td><td>관심 프로필</td><td>u 이력 가중치 중 c와 같은 유형의 비중</td></tr>
+<tr><td>9</td><td><code>genre_share</code></td><td>관심 프로필</td><td>u 이력 가중치 중 c와 같은 장르의 비중</td></tr>
+<tr><td>10–11</td><td><code>log_pop_p / log_pop_v</code></td><td>인기·신선도</td><td>t 이전 c의 구매 수 / 조회 수의 log</td></tr>
+<tr><td>12</td><td><code>type_pop</code></td><td>인기·신선도</td><td>c 유형의 최근 30일 쿠폰당 구매율</td></tr>
+<tr><td>13</td><td><code>is_new</code></td><td>인기·신선도</td><td>c가 t에 판매를 시작했는지</td></tr>
+<tr><td>14</td><td><code>hrs_since_start</code>*</td><td>인기·신선도</td><td>판매 시작 후 경과 시간</td></tr>
+<tr><td>15–16</td><td><code>log_price / rate</code></td><td>가격·할인</td><td>log(할인가), 할인율(%)</td></tr>
+<tr><td>17</td><td><code>dispperiod</code>*</td><td>가격·할인</td><td>판매기간(일)</td></tr>
+<tr><td>18–21</td><td><code>u_log_n, u_log_np, age, female</code></td><td>사용자</td><td>log(행동 수), log(구매 수), 연령, 여성 여부 (웹: 연령 40, 여성 0.5 고정)</td></tr>
+<tr><td>22–34</td><td><code>g_장르</code></td><td>장르</td><td>c의 장르 one-hot 13개</td></tr>
+</tbody></table></div>
+<p class="muted">* 표시 4개는 분포가 한쪽으로 길어 log1p 변환 후 표준화합니다. 연구 코드(<code>ml/src/models.py: features</code>)와 웹 엔진(<code>engine.js</code>, <code>scorer.py</code>)의 계산 결과는 최대 차이 2e-13으로 일치합니다.</p>
+
+<h2 id="s8">8. 웹 추론 흐름</h2>
+<figure>
+<svg viewBox="0 0 960 330" role="img" aria-label="설문은 가상 관심 프로필로, 조회와 저장은 이벤트 가중치로 바뀌어 225개 쿠폰의 feature 행렬을 만들고, 행동이 없으면 MLP와 유형 인기와 DAE를 결합하고 있으면 MLP만 쓴 뒤 이미 본 쿠폰을 빼고 장르 다양성 재정렬로 Top-5와 이유를 만든다">
+<defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-size="12" fill="currentColor" stroke="currentColor">
+<rect x="20" y="30" width="180" height="58" rx="8" fill="none"/><text x="110" y="54" text-anchor="middle" stroke="none">설문</text><text x="110" y="72" text-anchor="middle" stroke="none" font-size="11">장르·가격·할인율·지역</text>
+<rect x="20" y="130" width="180" height="58" rx="8" fill="none"/><text x="110" y="154" text-anchor="middle" stroke="none">조회·저장</text><text x="110" y="172" text-anchor="middle" stroke="none" font-size="11">event_at → 경과 시간</text>
+<rect x="250" y="30" width="190" height="58" rx="8" fill="none"/><text x="345" y="54" text-anchor="middle" stroke="none">가상 관심 프로필</text><text x="345" y="72" text-anchor="middle" stroke="none" font-size="11">조건 맞는 쿠폰에 0.5 분배</text>
+<rect x="250" y="130" width="190" height="58" rx="8" fill="none"/><text x="345" y="154" text-anchor="middle" stroke="none">이벤트 가중치</text><text x="345" y="172" text-anchor="middle" stroke="none" font-size="11">조회 0.2 · 저장 0.4</text>
+<rect x="490" y="80" width="170" height="58" rx="8" fill="none"/><text x="575" y="104" text-anchor="middle" stroke="none">feature 행렬</text><text x="575" y="122" text-anchor="middle" stroke="none" font-size="11">225 쿠폰 × 34</text>
+<line x1="200" y1="59" x2="248" y2="59" marker-end="url(#a8)"/><line x1="200" y1="159" x2="248" y2="159" marker-end="url(#a8)"/>
+<line x1="440" y1="59" x2="488" y2="100" marker-end="url(#a8)"/><line x1="440" y1="159" x2="488" y2="120" marker-end="url(#a8)"/>
+<text x="450" y="46" stroke="none" font-size="11">프로필·유형·장르</text><text x="452" y="206" stroke="none" font-size="11">본 쿠폰·프로필·지역</text>
+<path d="M710 109 L740 80 L770 109 L740 138 Z" fill="none"/><text x="740" y="113" text-anchor="middle" stroke="none" font-size="11">행동 0?</text>
+<line x1="660" y1="109" x2="708" y2="109" marker-end="url(#a8)"/>
+<rect x="800" y="30" width="150" height="58" rx="8" fill="none"/><text x="875" y="52" text-anchor="middle" stroke="none">결합 (예)</text><text x="875" y="70" text-anchor="middle" stroke="none" font-size="11">MLP+유형인기+DAE</text>
+<rect x="800" y="130" width="150" height="58" rx="8" fill="none" stroke="#12756B" stroke-width="2"/><text x="875" y="154" text-anchor="middle" stroke="none">MLP + 프로필 10%</text><text x="875" y="172" text-anchor="middle" stroke="none" font-size="11">(아니오) 순위 결합</text>
+<path d="M740 80 L740 59 L798 59" fill="none" marker-end="url(#a8)"/><path d="M740 138 L740 159 L798 159" fill="none" marker-end="url(#a8)"/>
+<rect x="250" y="250" width="190" height="58" rx="8" fill="none"/><text x="345" y="274" text-anchor="middle" stroke="none">이미 본 쿠폰 제외</text><text x="345" y="292" text-anchor="middle" stroke="none" font-size="11">→ 「최근 본 혜택」 영역</text>
+<rect x="490" y="250" width="190" height="58" rx="8" fill="none"/><text x="585" y="274" text-anchor="middle" stroke="none">다양성 재정렬</text><text x="585" y="292" text-anchor="middle" stroke="none" font-size="11">순위% − 0.02×같은 장르 수</text>
+<rect x="730" y="250" width="200" height="58" rx="8" fill="none" stroke="#12756B" stroke-width="2"/><text x="830" y="274" text-anchor="middle" stroke="none" font-weight="700">Top-5 + 추천 이유</text><text x="830" y="292" text-anchor="middle" stroke="none" font-size="11">순위 변화 ▲▼·NEW, 노출 기록</text>
+<path d="M875 188 L875 222 L345 222 L345 248" fill="none" marker-end="url(#a8)"/><path d="M950 59 L956 59 L956 222 L875 222" fill="none"/>
+<line x1="440" y1="279" x2="488" y2="279" marker-end="url(#a8)"/><line x1="680" y1="279" x2="728" y2="279" marker-end="url(#a8)"/>
+</g></svg>
+<figcaption>그림 5. 한 번의 추천 요청. 모델 재학습 없이 매 클릭마다 feature만 다시 계산합니다(225개 쿠폰 × 5모델, 브라우저에서 수십 ms). 행동 0건의 결합 가중치(1:1:1, 순위 백분위 합)와 행동 1건 이상의 관심 프로필 비중(α=0.1, MLP 순위 + 0.1×콘텐츠 코사인 순위)은 실험 C의 C-val에서, 다양성 λ=0.02는 실험 B의 검증 구간에서 골랐습니다. α=0.1은 C-val에서 발견 HR 22.9%→24.8%(가장 높음), 관심 장르 일치율 23.5%→34.4%였고, 기존 사용자 검증(B)에서는 HR이 41.6%→38.0%로 낮아져 신규 사용자 서비스에만 맞는 값입니다.</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th>웹 입력</th><th>모델 입력으로 바꾸는 규칙</th><th>근거</th></tr></thead><tbody>
+<tr><td>관심 카테고리·가격대·최소 할인율</td><td>세 조건을 모두 만족하는 카탈로그 쿠폰을 찾고(없으면 조건을 하나씩 완화), 총 가중치 0.5를 나눠 "가상으로 관심을 보인 쿠폰"으로 둡니다. 프로필 feature(5·8·9)에만 쓰고 본 쿠폰 feature에는 넣지 않습니다.</td><td>Ponpare에 설문이 없어서, 설문을 행동 기반 프로필과 같은 공간으로 옮기는 방식</td></tr>
+<tr><td>이용 지역(체험 권역)</td><td>권역 → 일본 광역권의 대표 현(수도권=도쿄 등). <code>pref_in_area</code>와 <code>ken_share</code>(가중치 0.5)에 반영</td><td>Ablation에서 지역이 가장 큰 신호</td></tr>
+<tr><td>조회·저장</td><td>조회 0.2, 저장 0.4. 지금 저장 중인 쿠폰은 가장 최근 save 1건만 반영하고(v4.5.2: 해제 후 재저장 중복 방지), 저장 해제된 쿠폰의 save는 무시. 로그는 모두 보존. 모의구매 선택은 리포트용으로만 기록</td><td>오프라인 조회 가중치와 동일, 저장은 조회와 구매 사이</td></tr>
+</tbody></table></div>
+
+<div class="note">v4.1 이후 마지막 단계가 바뀌었습니다: 다양성 재정렬로 상위 4개를 고정하고, 나머지 후보에서 정책 W4(softmax, T=0.1, 탐색 보너스 λ<sub>e</sub>=0)로 탐색 1칸을 확률적으로 고릅니다(13장). 카드의 「추천 비중」은 최종 점수 기준 보이는 5개 안의 상대 비중(display_share)이며, 노출 순서는 다양성을 반영하므로 비중 순서와 다를 수 있습니다. v4.2부터 추천 결과는 「설문·조회/저장 수·저장 목록」이 바뀔 때만 다시 계산합니다(화면을 다시 그릴 때마다 탐색 칸이 재추출되고 노출이 중복 기록되던 문제 해결).</div>
+
+<h2 id="s9">9. 추천 이유 산출</h2>
+<p>MLP는 점수만 내므로, Top-5 각 쿠폰에 대해 입력 묶음을 하나씩 "중립값"으로 바꿔 점수를 다시 계산하고 <b>점수가 가장 많이 떨어지는 묶음</b>을 이유로 씁니다. 근거 없는 문구는 만들지 않습니다. 화면에서는 이 줄을 「추천 이유(모델 점수 기준)」로 표시해, 아래의 「내 활동과의 관련」(관측 사실)과 구분합니다.</p>
+<div class="note">해석 주의: 이 값은 모델 점수가 그 입력에 얼마나 민감한지(민감도)이며, 사용자가 그 쿠폰을 사는 인과적 원인을 뜻하지 않습니다. 13주차의 "Attention Weight가 높음 ≠ 추천의 인과적 원인"과 같은 원리입니다.</div>
+<div class="tbl"><table>
+<thead><tr><th>묶음</th><th>feature</th><th>중립값</th><th>화면 문구 예</th></tr></thead><tbody>
+<tr><td>profile</td><td>content_cos, type_share, genre_share</td><td>0 (프로필 없음)</td><td>관심 프로필(최근 살펴본 「호텔·료칸」 등의 조건)이 점수를 가장 많이 올림 / 설문 조건으로 만든 관심 프로필이 점수를 가장 많이 올림</td></tr>
+<tr><td>region</td><td>ken_share, pref_in_area</td><td>0</td><td>이용 지역 조건(선택: 수도권)이 점수를 가장 많이 올림</td></tr>
+<tr><td>popular</td><td>인기 3개, is_new, hrs_since_start</td><td>카탈로그 중앙값</td><td>오늘 새로 올라온 혜택 / 구매 n건으로 인기 / 같은 유형의 인기도가 높음</td></tr>
+<tr><td>price</td><td>log_price, rate</td><td>카탈로그 중앙값</td><td>할인율 n%와 가격 조건이 점수를 올림</td></tr>
+</tbody></table></div>
+<p><b>내 활동과의 관련(v4.5.2)</b>: 최종 순위에는 관심 프로필 결합(α)·다양성 재정렬·탐색이 들어가는데 위 이유는 MLP 점수만 보므로, 관심 분야를 잘 반영한 카드도 이유가 「인기」로 나오는 경우가 많았습니다(합성 사용자 점검에서 약 3분의 2). 그래서 모델 근거는 그대로 두고, 관측된 사실 한 줄을 따로 붙입니다. 우선순위: ① 최근 조회·저장한 쿠폰 중 같은 장르가 있으면 「최근 살펴본 「장르」 혜택 n개와 같은 분야예요」 ② 설문 관심 분야면 「설문에서 고른 관심 분야예요」 ③ 모델 이유가 지역이 아닐 때 설문 지역과 같으면 「선택한 이용 지역의 혜택이에요」 ④ 해당 없으면 표시하지 않음. 화면에서 저장한 직후에도 그 카드의 두 줄은 노출 요청(request_id) 단위로 보존합니다.</p>
+
+<h2 id="s10">10. API·DB 설계</h2>
+<figure>
+<svg viewBox="0 0 960 220" role="img" aria-label="웹은 추천을 브라우저에서 계산하거나 API의 recommendations를 호출하고, 이벤트와 노출은 API를 거쳐 Supabase의 events와 exposures 테이블에 저장된다">
+<defs><marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-size="12" fill="currentColor" stroke="currentColor">
+<rect x="20" y="70" width="170" height="70" rx="8" fill="none"/><text x="105" y="98" text-anchor="middle" stroke="none">웹 (config.js)</text><text x="105" y="116" text-anchor="middle" stroke="none" font-size="11">apiUrl 비면 로컬만</text>
+<rect x="320" y="20" width="260" height="40" rx="6" fill="none"/><text x="450" y="45" text-anchor="middle" stroke="none" class="mono">POST /recommendations</text>
+<rect x="320" y="80" width="260" height="40" rx="6" fill="none"/><text x="450" y="105" text-anchor="middle" stroke="none">POST /events · /exposures</text>
+<rect x="320" y="140" width="260" height="40" rx="6" fill="none"/><text x="450" y="165" text-anchor="middle" stroke="none">GET /health · /catalog</text>
+<rect x="700" y="30" width="240" height="72" rx="8" fill="none"/><text x="820" y="52" text-anchor="middle" stroke="none" font-weight="700">events</text><text x="820" y="70" text-anchor="middle" stroke="none" font-size="11">session_id, event_type, coupon_id</text><text x="820" y="86" text-anchor="middle" stroke="none" font-size="11">event_at, source(web/simulated)</text>
+<rect x="700" y="116" width="240" height="64" rx="8" fill="none"/><text x="820" y="144" text-anchor="middle" stroke="none" font-weight="700">exposures</text><text x="820" y="162" text-anchor="middle" stroke="none" font-size="11">session_id, method_key, mode, coupon_ids[]</text>
+<line x1="190" y1="90" x2="318" y2="42" marker-end="url(#a10)"/><line x1="190" y1="105" x2="318" y2="100" marker-end="url(#a10)"/><line x1="190" y1="120" x2="318" y2="158" marker-end="url(#a10)"/>
+<line x1="580" y1="95" x2="698" y2="72" marker-end="url(#a10)"/><line x1="580" y1="105" x2="698" y2="146" marker-end="url(#a10)"/>
+<text x="640" y="200" text-anchor="middle" stroke="none" font-size="11">RLS on, 정책 없음 → anon 차단, API는 service role</text>
+</g></svg>
+<figcaption>그림 6. 배포 시 데이터 흐름(현재 미배포). 노출 기록은 "보여 줬는데 고르지 않음"과 "보여 준 적 없음"을 구분하기 위한 분모입니다. 원천 Ponpare에는 노출 기록이 없어 과거 구매에 당시 노출 방식이 섞여 있고(노출 편향), 관측된 구매 기록에 없는 새 혜택의 효용은 오프라인 HR로 잴 수 없어 탐색의 가치가 과소평가될 수 있습니다. 웹은 노출·행동을 연결하고 탐색 칸의 조건부 선택 확률(conditional_selection_prob)을 남기므로 탐색 칸에 한정한 역확률 가중(IPS) 평가와 무작위 배정 A/B 테스트로 넓힐 수 있습니다(계획). 상위 4개는 확률 1로 고정이라 이 기록만으로 임의의 다른 정책을 평가할 수는 없습니다. 카드가 실제 화면에 보였는지는 아직 재지 않으며 DB 단계에서 IntersectionObserver로 보완합니다. 요청·응답 형식은 docs/INTEGRATION.md에 있습니다.</figcaption>
+</figure>
+
+<h3>v4.1~4.2 로그 확장</h3>
+<div class="tbl"><table>
+<thead><tr><th>로그</th><th>추가 필드</th><th>용도</th></tr></thead><tbody>
+<tr><td>exposures</td><td>request_id, model_version, policy, temperature, display_share[], base_softmax_prob[], conditional_selection_prob[], is_explore[]</td><td>무엇을 어떤 확률로 보여 줬는가(정책 평가·역확률 가중의 분모)</td></tr>
+<tr><td>events</td><td>request_id, rank, surface(ai_top5·browse·recent·method_*·saved·cart), origin_surface(모의구매: 담을 때의 영역), after_confirm</td><td>어떤 추천 목록의 몇 번째 카드에서 행동했는가 → CTR, 탐색 칸 반응률, 모의구매 선택률. API(<code>main.py</code> Event)와 <code>schema.sql</code>이 같은 필드를 가짐(테스트로 확인)</td></tr>
+</tbody></table></div>
+<p><b>노출 기록 규칙(v4.2.3):</b> 단순 재렌더링이나 화면 이동처럼 행동이 바뀌지 않았고 목록도 같으면 직전 request_id를 그대로 씁니다. 행동이 바뀌어 추천을 다시 계산했으면, 쿠폰 목록과 순서가 같아도 점수·비중이 달라질 수 있으므로 새 request_id로 노출을 기록합니다(추천 요청과 화면 노출을 구분). 비교 추천(인기·설문·콘텐츠)은 화면에서 펼쳤을 때만 계산하고 기록합니다. 모델 계산이 실패하면 인기 기반 목록을 method_key=fallback_popular로 기록합니다.</p>
+<h3>DB 설계 v2 (v4.5.2 확정, 적재는 웹 확정 후)</h3>
+<p>현재 코드는 v1(<code>supabase/schema.sql</code>: events·exposures)에 맞춰져 있습니다. v2(<code>supabase/schema_v2.sql</code>, 근거 <code>docs/DB_DESIGN.md</code>)는 「무엇을 보여 줬고, 무엇을 골랐고, 어떻게 느꼈는지」를 한 세션으로 잇도록 넓힙니다. 로컬 PostgreSQL 16에서 스키마 적용과 <code>tests/sql/schema_v2_smoke.sql</code>(멱등 적재·사람/가상 분리·뷰 집계·값 검사)을 통과했습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>테이블</th><th>1행</th><th>핵심 열</th><th>키</th></tr></thead><tbody>
+<tr><td>model_versions · catalog_items</td><td>배포한 모델·정책 / 그때의 쿠폰</td><td>policy·T·λd·λe·α, 가중치·카탈로그 해시, persona_rule_version / 장르·가격·지역</td><td>model_version / (model_version, coupon_id)</td></tr>
+<tr><td>sessions</td><td>체험 1회</td><td>actor_type(human·synthetic·test), sim_run_id·persona_id(가상만), consent_research, experiment_id·arm, device_class, budget, survey_skipped</td><td>session_id</td></tr>
+<tr><td>surveys</td><td>설문</td><td>genres[], price, min_rate, region, priority</td><td>session_id</td></tr>
+<tr><td>exposures</td><td>그린 추천 목록</td><td>method_key, mode, n_behavior, coupon_ids[], 확률 3필드[], is_explore[]</td><td>request_id</td></tr>
+<tr><td>impressions</td><td>카드가 실제로 보임</td><td>request_id, rank, first_visible_at (IntersectionObserver 50%·1초)</td><td>client_event_id</td></tr>
+<tr><td>events</td><td>행동</td><td>event_type(view·save·unsave·simulated_select·simulated_unselect·simulated_cancel·simulated_purchase·report_view…, 웹 이벤트 이름 그대로), request_id·rank·surface, client_seq, props</td><td>client_event_id(멱등), (session_id, client_seq)</td></tr>
+<tr><td>session_results</td><td>모의구매 확정</td><td>confirmed_ids[], spent·budget, discount_benefit, persona_key·provisional·secondary, axes(jsonb), 편향 경고, 규칙 버전</td><td>session_id</td></tr>
+<tr><td>feedback</td><td>체험 평가</td><td>fit·insight·fun(1~5), comment(≤300자)</td><td>session_id</td></tr>
+</tbody></table></div>
+<p><b>원칙</b>: 연구 기록에 동의한 세션만 전송(비동의 세션은 브라우저 안에서만 사용) · 익명(이름·이메일·IP 미수집) · v1의 <code>source='simulated'</code>는 사람의 모의구매에도 붙어 의미가 겹쳐 폐기하고 <code>actor_type</code>으로 분리 · 클라이언트 UUID로 재전송해도 한 번만 저장 · RLS 켜고 정책 없음(API만 service role) · 로그는 모두 보존하고 추천 입력으로 바꿀 때만 유효 행동으로 줄임. <b>수집</b>: outbox(localStorage)에 쌓아 3초·20건마다 <code>POST /v2/ingest</code> 배치, 서버 upsert 후 accepted ID만 반환 → 클라이언트가 지움, 실패 시 1·2·4·8·16초 재시도, <code>pagehide</code>에 sendBeacon. <b>분석 뷰</b>: exposure_items, human_sessions(사람+동의), card_response(순위·탐색 칸별 조회·저장·모의구매), session_funnel(시작→설문→추천→조회→장바구니→확정→리포트→평가). 가상 사용자 시뮬레이션은 같은 API로 actor_type='synthetic'을 붙여 넣고 사람 지표와 섞지 않습니다.</p>
+
+<h2 id="s11">11. 누수 방지와 검증</h2>
+<div class="tbl"><table>
+<thead><tr><th>위험</th><th>통제</th></tr></thead><tbody>
+<tr><td>미래 행동이 feature에 섞임</td><td>모든 이력·인기·유형 인기도(최근 30일 유형 구매 수 ÷ 같은 기간 판매 시작 유형 쿠폰 수)는 t 이전만. Item-CF 유사도는 t가 속한 날 0시 이전 30일</td></tr>
+<tr><td>학습 라벨이 평가 기간과 겹침</td><td>학습 일자 d의 정답 구간 (d 12시, d+1 12시]이 검증·테스트 시작보다 앞서도록 28일 창 설정</td></tr>
+<tr><td>유형 경계가 평가 데이터로 정해짐</td><td>콘텐츠·규칙 모델의 가격 4분위는 2012-05-01 이전 쿠폰으로 고정(v4 수정: v3는 전체 기간). 유형 backoff의 가격 경계와 병합(30건) 판정은 실험마다 그 학습 마감 이전 데이터로 다시 계산(C 05-01: 1500/2625/4760엔·154개, B 검증: 1500/2700/4800·159개, B 테스트: 1540/2740/4800·159개, 웹: 1540/2750/4800·159개). 미래에만 나오는 쿠폰은 학습 구매가 없어 장르 유형으로 떨어지므로 미래 전용 유형은 생기지 않음. 남는 미세 문제: 테스트용 모델의 유형 정의가 5월 학습 표본에도 적용되어, 학습 표본 기준으로는 조금 뒤 시점 구매 수로 묶음이 정해짐(정답·평가 누출 아님)</td></tr>
+<tr><td>negative가 정답과 겹침(라벨 오염)</td><td><code>negs.py</code>: 사용자별 학습 정답 코드를 만들고 겹치면 재추출(최대 50회), 끝내 못 뽑은 표본은 학습에서 제외. 충돌률은 <code>neg_collision_*.json</code>에 기록</td></tr>
+<tr><td>마스킹된 후보가 Top-K에 들어감</td><td><code>core.py</code>: 마스킹 값을 −1e8로 두고 평가 Top-K 산출 전에 제외</td></tr>
+<tr><td>신규 사용자 관측 창이 데이터 밖</td><td><code>expC.py</code>: τ+24h가 데이터 끝(06-23)을 넘는 사건 제외</td></tr>
+<tr><td>신규 사용자 정보가 모델에 들어감</td><td>실험 C의 holdout 사용자는 모든 학습에서 제외, 05-01 이전 데이터만 사용</td></tr>
+<tr><td>하이퍼파라미터 과적합</td><td>튜닝·결합 가중치·λ<sub>d</sub>·λ<sub>e</sub>는 검증 구간(또는 C-val)에서만 선택. 테스트는 v3에서 이미 봤으므로 v4 선택에 쓰지 않음</td></tr>
+<tr><td>서비스 로그·리포트 오류</td><td><code>tests/flow.test.mjs</code>(jsdom): 모든 행동 request_id가 노출 기록과 연결, 확정 전 장바구니는 모의구매로 집계하지 않음, 비중 합 100, 기준선 = 첫 노출, 추천 이유 보존, 모델 실패 시 대체 추천</td></tr>
+<tr><td>웹 구현이 연구 코드와 다름</td><td><code>parity_research.py</code>: feature 최대 차이 2e-13. <code>tests/parity.test.mjs</code>: Python·JS 엔진 16개 케이스를 같은 고정 난수로 실행해 Top-5·점수·이유·탐색 칸·확률 3필드까지 일치. 단위·API 테스트 22개(v4.5.2: 재저장 중복 방지 추가)</td></tr>
+</tbody></table></div>
+
+<h2 id="s13">12. 수업 개념과의 대응</h2>
+<p>v4.5.3: 주차별 수업 내용, 이 프로젝트에서 해당 내용을 구현한 코드, 수업 실습과 다르게 응용한 점을 한 표로 정리했습니다(웹 프로젝트 상세 01과 같음).</p>
+<div class="tbl"><table><thead><tr><th>주차 · 수업 내용</th><th>이 프로젝트의 코드</th><th>수업과 다르게 응용한 점</th></tr></thead><tbody>
+      <tr><td>2주차 · 노출 후 반응 / 노출 후 무반응(약한 부정) / 노출 안 됨(모름)</td><td><code>core.py</code> 이벤트 표, 웹 <code>events.js</code> 노출 기록</td><td>Ponpare에는 노출 기록이 없어 셋을 나눌 수 없음을 확인 → 안 산 쿠폰을 싫음으로 단정하지 않고, 웹은 노출·순위를 기록해 나중에 나눌 수 있게 설계</td></tr>
+      <tr><td>2주차 · 행동 점수화, 시간 가중치, 시간순 분할</td><td><code>core.py</code> (조회 0.2·구매 1.0, exp(−경과일/60)), <code>expB.py</code> 매일 12시 후보·정답</td><td>하루 단위로 「그 시각 판매 중인 쿠폰」만 후보로 만들어 실제 서비스 시점을 재현</td></tr>
+      <tr><td>3·4주차 · 인기·규칙·콘텐츠 기반(속성 벡터, 코사인)</td><td><code>models.py</code> m_pop·m_rule·m_content</td><td>교육용 금융 상품 속성 대신 쿠폰의 장르·가격·할인율·지역 벡터. 체험 화면의 비교 추천으로도 사용</td></tr>
+      <tr><td>5·6주차 · Item-CF·User-CF, 행렬분해</td><td><code>models.py</code> itemcf_sim, bpr_mf, mf_foldin, <code>run_usercf.py</code></td><td>쿠폰 ID는 며칠이면 사라져 유형 단위로도 학습. BPR 손실은 14주차와 같고, 새 사용자에 맞춰 사용자 벡터만 맞추는 fold-in은 자체 응용. User-CF는 이웃 50명(튜닝 없음)</td></tr>
+      <tr><td>7주차 · HR·NDCG·Coverage·Diversity</td><td><code>core.py</code> evaluate()</td><td>사용자-일 단위 평가와 부트스트랩 구간, 본 쿠폰을 뺀 발견 HR 추가. 다양성은 수업의 쌍별 같은 카테고리 비율 대신 Top-5 장르 수로 측정</td></tr>
+      <tr><td>9주차 · MLP, BCE, Adam</td><td><code>tune_mlp.py</code> fit_mlp, <code>final_main.py</code> ens_fit</td><td>입력이 사용자·아이템 ID 임베딩이 아니라 34개 특징. 은닉 (64, 32), L2, 조기 종료, 5시드 평균. scikit-learn 구현</td></tr>
+      <tr><td>10주차 · GMF·MLP·NeuMF, Negative Sampling, Side Feature</td><td><code>models_jax.py</code> NCF 3종, <code>negs.py</code>, <code>tune_mlp.py</code> sample</td><td>음성은 학습 시점까지의 양성만 빼고 뽑음(미래 구매는 모름). MLP는 시드별 고정 표본, NCF는 epoch마다 다시 뽑음. JAX 구현</td></tr>
+      <tr><td>11주차 · Denoising AutoEncoder, 다양성 재정렬</td><td><code>models.py</code> train_dae, <code>final_main.py</code> rerank</td><td>DAE는 이진 이력의 Masked BCE 대신 정규화한 유형 분포를 MSE로 복원(안 본 유형의 0도 손실에 포함되는 한계). 재정렬은 같은 장르 개수만큼 감점</td></tr>
+      <tr><td>12주차 · GRU 순차 추천</td><td><code>models_jax.py</code> gru_run·train_gru</td><td>유형 시퀀스로 다음 유형 예측, 순서를 섞은 대조군과 비교. JAX로 게이트를 직접 구현</td></tr>
+      <tr><td>13주차 · Attention ≠ 인과, 미래 정보 차단</td><td>추천 이유 산출, 모든 특징의 시점 제한</td><td>SASRec·BERT4Rec은 구현하지 않음(순서 이득이 작아 근거 부족)</td></tr>
+      <tr><td>14주차 · Context-Aware(Concatenation), Context Ablation·Slice, BPR</td><td><code>models.py</code> features, <code>run_ablation_mlp.py</code>, 실험실 세그먼트 분석</td><td>ID 임베딩 없이 속성·상황 특징만 이어 붙임(짧은 쿠폰 수명 때문). 묶음을 빼고 다시 학습하는 방식의 Ablation, 날짜·장르·지역 결측별 성능</td></tr>
+      <tr><td>교수님 피드백 · Top-k 대신 확률 분포로 노출</td><td><code>policies.py</code>, 웹 <code>engine.js</code></td><td>상위 4개 고정 + 1칸 확률 추출(W4). 장르 탐색 보너스(P4)는 피드백을 참고한 자체 정책이고 웹에서는 0으로 골라짐</td></tr>
+    </tbody></table></div>
+<h3>수업 PyTorch 실습과 우리 구현의 대응</h3>
+<p>작업 환경에 PyTorch가 없어 이미 설치된 scikit-learn(MLP·DAE)과 JAX(NCF·GRU)로 구현했습니다. 학습 원리는 같고 이름만 다릅니다.</p>
+<div class="tbl"><table><thead><tr><th>PyTorch 실습</th><th>scikit-learn (MLP·DAE)</th><th>JAX (NCF·GRU)</th></tr></thead><tbody>
+      <tr><td><code>nn.Embedding</code></td><td>(쓰지 않음: 34개 특징이 입력)</td><td>임베딩 행렬에서 인덱스로 행 꺼내기 <code>p['Pg'][u]</code></td></tr>
+      <tr><td><code>nn.Linear</code> + <code>nn.ReLU</code></td><td><code>MLPClassifier(hidden_layer_sizes=(64,32))</code>, 활성 ReLU</td><td><code>x @ W + b</code>, <code>jax.nn.relu</code></td></tr>
+      <tr><td><code>BCEWithLogitsLoss</code></td><td>MLPClassifier 기본 손실(로그 손실)</td><td><code>optax.sigmoid_binary_cross_entropy</code></td></tr>
+      <tr><td><code>loss.backward()</code></td><td><code>.fit()</code> 안에서 자동</td><td><code>jax.value_and_grad(loss)</code></td></tr>
+      <tr><td><code>optim.Adam</code>, <code>optimizer.step()</code></td><td><code>solver='adam'</code>(기본), <code>learning_rate_init</code></td><td><code>optax.adam</code>, <code>optax.apply_updates</code></td></tr>
+      <tr><td><code>weight_decay</code></td><td><code>alpha</code>(L2)</td><td>손실에 L2 항 더하기</td></tr>
+      <tr><td><code>nn.GRU</code></td><td>-</td><td>리셋·업데이트 게이트를 식대로 쓰고 <code>jax.lax.scan</code>으로 시간축 반복</td></tr>
+      <tr><td>epoch 반복</td><td><code>max_iter=300</code>, 조기 종료</td><td><code>@jax.jit</code>로 묶은 한 스텝을 미니배치마다 호출</td></tr>
+    </tbody></table></div>
+<p class="muted">SASRec·BERT4Rec(13주차)은 구현하지 않았습니다. 세션 길이 중앙값이 2이고, GRU 실험에서 순서 정보의 이득이 최근성에 그쳐 같은 데이터에서 큰 차이를 기대하기 어렵다고 판단했습니다. 순서를 섞은 대조군은 학습·추론 입력 순서를 함께 바꾼 비교라 순서의 인과 효과를 완전히 분리한 실험은 아닙니다.</p>
+
+<h2 id="s14">13. 확률 탐색 정책</h2>
+<p>교수님 피드백(Top-k 고정보다 확률 분포로 노출해야 하위 콘텐츠도 보임, 처음엔 여러 시도를 하게 하고 경험이 쌓이면 가치 기준으로)을 참고해 정책을 만들었습니다. P4의 장르 탐색 보너스는 피드백의 수식을 그대로 옮긴 것이 아니라 UCB 형태를 응용한 자체 정책이며, 웹 W4에서는 λe=0이 골라져 쓰이지 않습니다. 점수 s는 순위 백분위를 logit으로 바꿔 씁니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>정책</th><th>규칙</th><th>후보 파라미터(검증 격자)</th></tr></thead><tbody>
+<tr><td>P1</td><td>점수 상위 5개 고정</td><td>-</td></tr>
+<tr><td>P2</td><td>softmax(s/T)로 5개를 비복원 추출(Gumbel-top-k)</td><td>T ∈ {0.25, 0.5, 1, 2}</td></tr>
+<tr><td>P3</td><td>상위 4개 + 경험 적은 장르 후보에서 T(N)=Tmin+(Tmax−Tmin)·e<sup>−N/τ</sup>로 1칸</td><td>Tmin {0.25, 0.5} × Tmax {1, 2, 4} × τ {3, 10}</td></tr>
+<tr><td>P4</td><td>상위 4개 + 나머지에서 s + λ<sub>e</sub>√(ln(V+1)/(N<sub>g</sub>+1))의 softmax로 1칸 (V 총 조회, N<sub>g</sub> 그 장르 조회)</td><td>λ<sub>e</sub> {0.25, 0.5, 1, 2} × T {0.5, 1}</td></tr>
+<tr><td>W1 / W4 (웹)</td><td>W1 = 다양성 재정렬 Top-5, W4 = 다양성 4개 + 실제 웹 점수 softmax 1칸</td><td>T {0.01~0.2} × λ<sub>e</sub> {0~0.1}, 행동 0건·1건 이상 모드별. 상위 4개의 다양성 재정렬 λ<sub>d</sub>=0.02는 별도 고정</td></tr>
+</tbody></table></div>
+<p><b>선택 규칙(검증)</b>: HR@5와 발견 HR@5가 모두 P1(W1) 대비 2%p 이내로 떨어지는 설정 중 Coverage 최대, 1%p 이내 동률이면 NDCG, 조건을 만족하는 것이 없으면 P1(W1) 유지. 웹 격자에서는 T=0.1과 T=0.2가 Coverage 1%p 안 동률권이었고 NDCG가 높은 T=0.1이 골라졌습니다(실험실 정책 탭에서 단계별로 재현). 2%p·1%p는 사업 비용이 아니라 연구용 운영 기준입니다. <b>해석 주의(v4.5)</b>: W4가 넓힌 것은 여러 사용자에게 노출되는 범위(Coverage, 행동 1건↑ 10.1%→13.2%)이고, 한 사람이 받는 Top-5 장르 수는 W1보다 줄었습니다(2.85→2.72). 목록 안 장르 편중 완화는 λ<sub>d</sub> 재정렬의 몫입니다. <b>확률 3필드</b>: base_softmax_prob(전체 후보 softmax), conditional_selection_prob(탐색 칸 조건부 선택 확률), display_share(보이는 5개 안 상대 비중). 오프라인 P4와 웹 W4는 점수 체계가 달라 결과를 섞어 보고하지 않습니다. 또한 웹 W4 정책 평가(실험 E-web)는 과거 사용자의 실제 정보·조회·구매로 웹 결합 방식을 재현한 것이고 웹 화면 결과와 같지 않습니다: 웹은 신규 방문자의 설문·조회·저장을 쓰고 연령·성별은 기본값이며, 오프라인 <code>run_web_policy.py</code>는 유형 인기·DAE·콘텐츠 점수 동점 처리에 미세 인기 점수를 넣는 순서가 웹 엔진과 조금 달라 같은 스냅샷에서도 상위 쿠폰 ID까지 같다고 보장하지 않습니다(상위 4개의 장르 구성은 같았음). Python↔JS 일치(16/16)는 웹 엔진 두 구현이 같다는 뜻입니다.</p>
+
+<h2 id="s15">14. 웹 서비스 구조 (v4.4)</h2>
+<div class="tbl"><table>
+<thead><tr><th>페이지</th><th>역할</th><th>구성</th></tr></thead><tbody>
+<tr><td>index.html · 서비스 소개</td><td>브랜드 랜딩</td><td>첫 화면 문구 「같은 혜택, 서로 다른 선택 · 남들은 열광하는 핫딜, 나는 왜 끌리지 않을까?」(v4.4), 쇼릴 자리, 필요성, 4단계 경험 흐름, 판매 중 혜택 미리보기, 대표 수치(results.js)</td></tr>
+<tr><td>experience.html · 서비스 체험</td><td>쇼핑몰형 서비스</td><td>온보딩 설문 → 추천 홈(Top-5 카드·추천 비중·탐색 추천·NEW/▲·근거 패널) · 최근 본 혜택 · 전체 탐색 · 비교 추천(기본 접힘) · 관심 혜택 · 장바구니(모의구매) · 리포트(확정한 모의구매 기준)</td></tr>
+<tr><td>insights.html · 연구 인사이트</td><td>분석 역량</td><td>7가지 인사이트를 발견 → 원인 → 실험 → 결과 → 서비스 반영 순으로. 대응·사용자 단위 클러스터 부트스트랩 신뢰도 띠, 정확도-다양성 산점도(재정렬 λ<sub>d</sub>와 탐색 정책 조건 구분), 레저 원인 분해(특정 시나리오)</td></tr>
+<tr><td>lab.html · 실험실 (v4.5)</td><td>검증 근거</td><td>7개 탭: 데이터(원본 재계산·해시·희소성·음성 샘플링 예시·분포·유형표) / 모델 비교(23개 설정 검증↔테스트, 극단값 쿠폰 제외, 날짜·장르·지역 결측·후보 수) / 신규 사용자·쿠폰(홀드아웃, C-1→C-2, 신규 정답) / 특징(34개 정의, Ablation) / 정책(λ<sub>d</sub> 슬라이더, W1↔W4 Coverage·장르 수, W4 선정 격자, α) / 통계(대응·사용자 단위 부트스트랩 forest) / 구현·재현(속도, 일치 검증, 재현 절차). 태그로 검증 선택·설계 가정·사후 분석·예시 계산 구분. 시뮬레이션 탭은 통합 테스트 후</td></tr>
+<tr><td>project.html · 프로젝트 상세</td><td>연구 포트폴리오</td><td>기말 평가 항목 1~5 순서(보고서 2장과 같은 문제 정의·중간 대비 표), 검증/테스트·지표 전환 차트</td></tr>
+</tbody></table></div>
+<h3>서비스 정책 결정 (v4.2.2)</h3>
+<div class="tbl"><table><thead><tr><th>항목</th><th>결정</th><th>이유</th></tr></thead><tbody>
+<tr><td>모의구매 → AI 입력</td><td>넣지 않음(조회·유효 저장만)</td><td>모의구매는 리포트용 라벨(source=simulated)이고, 확정 뒤에는 리포트로 넘어가 재추천 화면이 없음. 넣으려면 웹 점수 분포가 바뀌어 W4 선택(실험 E-web) 재검증 필요</td></tr>
+<tr><td>설문 「가장 중요한 기준」</td><td>AI에는 쓰지 않고 규칙 기반 비교 추천과 리포트(말한 기준 vs 실제 선택)에 사용, 화면에 명시</td><td>Ponpare에 설문이 없어 이 문항을 모델 입력으로 검증할 근거가 없음</td></tr>
+<tr><td>희소 장르(레저 5개 등)</td><td>AI Top-5는 그대로 두고, 같은 장르를 2번 이상 보면 「○○ 혜택 더 보기」 줄로 그 장르만 AI 순위대로 별도 노출(surface=genre_more, 노출 기록)</td><td>MLP는 장르 일치보다 지역·최근성·인기를 크게 봄(Ablation과 일치). Top-5를 바꾸면 검증된 HR·정책이 달라지므로 별도 영역으로 해결</td></tr>
+<tr><td>할인 금액 표시 (v4.4)</td><td>「정가 대비 할인 혜택」 = 확정 모의구매의 Σ(정가 − 할인가). 「아낀 금액」·장기 절약 추정은 쓰지 않음</td><td>원래 살 생각이 없던 상품이면 절약이 아니라 추가 소비. 서비스 목적은 절약이 아니라 자기 기준 이해와 합리적 선택</td></tr>
+<tr><td>소비 성향 유형</td><td>4축(할인율·가격대 백분위, 설문 밖 비율 또는 분야 다양성, 예산 사용률)·8유형 규칙 기반. 대표 유형 = 조건을 만족한 유형 중 기준을 가장 크게 넘은 것, 나머지는 보조 특징. 확정 3건·고유 탐색 5개 미만은 관측 특징만(잠정). 노출 40% 이상이면 편향 주의. 규칙 버전 persona-v4.2.3</td><td>설명 가능성, 신규 모델 불필요</td></tr>
+</tbody></table></div>
+<p>숫자는 공통 결과 관리 스크립트 <code>ml/src/build_final_results.py</code>가 <code>ml/results</code> 실험 산출물(CSV·RUN_MANIFEST, C-2 부트스트랩 재계산)에서 <code>apps/web/data/results.js</code>와 <code>docs/RESULTS.md</code>를 만들고, 웹·보고서 모두 이것만 읽습니다. 사용자×쿠폰 밀도와 판매기간 중앙값만 원본 EDA 값을 상수로 둡니다. 웹은 2012-06-18 12시 카탈로그를 재현한 연구용 서비스이며 지금 판매 중인 혜택이 아님을 화면에 표시합니다. 원본에 쿠폰 이미지가 없어 카테고리 대표 일러스트(SVG 26종)를 쓰고 화면에 명시합니다.</p>
+
+<h2 id="s12">15. 파일 지도</h2>
+<div class="tbl"><table>
+<thead><tr><th>경로</th><th>역할</th></tr></thead><tbody>
+<tr><td><code>ml/src/core.py</code></td><td>데이터 로드, 이벤트 테이블, 시점 컨텍스트(Ctx), 인기·유형 구매율, 평가 함수</td></tr>
+<tr><td><code>ml/src/cctypes.py</code></td><td>유형 설계(backoff)</td></tr>
+<tr><td><code>ml/src/models.py</code></td><td>모든 모델 점수 함수, BPR-MF·DAE 학습, 34개 feature 계산</td></tr>
+<tr><td><code>ml/src/expB.py · expC.py</code></td><td>실험 B·C 컨텍스트와 실행기, 학습형 모델 학습</td></tr>
+<tr><td><code>ml/src/tune_mlp.py · final_main.py</code></td><td>MLP 튜닝, 최종 평가·부트스트랩·다양성 재정렬</td></tr>
+<tr><td><code>ml/src/run_ablation.py · run_stack.py · hybrid.py · discovery.py</code></td><td>Ablation, stacking, 순위 결합, 발견 지표</td></tr>
+<tr><td><code>ml/src/models_jax.py · run_jax.py</code></td><td>NCF(GMF·MLP·NeuMF)·GRU JAX 구현과 실험</td></tr>
+<tr><td><code>ml/src/profile_blend.py · c_seeds.py</code></td><td>관심 프로필 비중(α) 검증, 실험 C 시드 반복·신뢰구간</td></tr>
+<tr><td><code>ml/src/export_web_model.py</code></td><td>웹용 MLP·DAE 학습과 카탈로그 내보내기 → model_web.json</td></tr>
+<tr><td><code>apps/api/scorer.py · main.py</code></td><td>numpy 추론 엔진, FastAPI</td></tr>
+<tr><td><code>apps/web/assets/js/engine.js</code></td><td>브라우저 추론 엔진 (scorer.py와 동일)</td></tr>
+<tr><td><code>apps/web/assets/js/recommender.js</code></td><td>탭별 추천(인기·규칙·콘텐츠·AI) 응답, 이유 문구</td></tr>
+<tr><td><code>apps/web/assets/js/shop.js · report.js · events.js</code></td><td>서비스 체험 화면, 리포트 계산, 상태·로그(request_id·rank 연결)</td></tr>
+<tr><td><code>apps/web/assets/js/project.js</code></td><td>프로젝트 상세 표·차트(results.js 기반)</td></tr>
+<tr><td><code>ml/src/negs.py</code></td><td>negative 재추출·충돌률 기록</td></tr>
+<tr><td><code>ml/src/policies.py · run_policy.py · run_web_policy.py</code></td><td>정책 P1~P4, 오프라인·웹 정책 실험과 선택</td></tr>
+<tr><td><code>ml/src/expC2.py · run_ablation_mlp.py · case_study.py · ops_metrics.py</code></td><td>C-2 공통 표본, Context Ablation, 성공·실패 사례, 운영 지표</td></tr>
+<tr><td><code>ml/src/insights.py</code></td><td>사후 분석(저장된 점수 행렬만 사용, 재학습·선정 없음) → I_*.csv/json</td></tr>
+<tr><td><code>ml/src/lab_extra.py</code></td><td>v4.5 실험실·재현 자료: 사용자-일×모델 결과(I_userday_results.csv.gz), 세그먼트2, 실험별 유형표, 희소성, 극단값 쿠폰 제외 비교</td></tr>
+<tr><td><code>ml/src/update_manifest.py</code> · <code>ml/verify/</code></td><td>원본 CSV 행 수·SHA-256, 결과 파일 해시, 환경 기록 / 프로젝트 코드 없이 원본만으로 다시 센 독립 검증 스크립트</td></tr>
+<tr><td><code>apps/web/lab.html</code> · <code>assets/js/lab.js</code></td><td>실험실 페이지(수치는 results.js에서만 읽음)</td></tr>
+<tr><td><code>ml/src/build_final_results.py</code></td><td>결과 CSV → results.js · RESULTS.md (단일 기준)</td></tr>
+
+<tr><td><code>supabase/schema.sql</code> · <code>schema_v2.sql</code></td><td>v1(현재 API가 쓰는 events·exposures) / v2 설계(9개 테이블·4개 분석 뷰, DB 적재 단계에서 적용)</td></tr>
+<tr><td><code>ml/src/web_params.py</code></td><td>웹 점수 결합 설정(행동 0건 결합 비율·관심 프로필 α·다양성 λd)의 단일 출처. 웹 정책 검증과 가중치 내보내기가 같이 씀</td></tr>
+<tr><td><code>ml/src/run_usercf.py</code> · <code>usercf_zero.py</code></td><td>User-CF 기준 모델 / 이웃 반응이 없는 사용자-일 비율(사후 분석)</td></tr>
+<tr><td><code>docs/REPRODUCE.md</code> · <code>tools/compare_results.py</code></td><td>Windows WSL 기준 재현 절차 / 재현 결과와 동결본의 표별 최대 차이 비교</td></tr>
+<tr><td><code>docs/DB_DESIGN.md</code> · <code>tests/sql/schema_v2_smoke.sql</code></td><td>로그·DB 설계 근거와 v1→v2 작업 목록 / PostgreSQL에서 멱등·사람/가상 분리·뷰 검증</td></tr>
+</tbody></table></div>
+<p class="muted" style="margin-top:28px">작업 환경에 PyTorch가 없어 이미 설치된 scikit-learn(MLP·DAE)과 JAX(NCF·GRU)로 구현했습니다. 임베딩·은닉층·활성함수와 학습 원리는 수업의 PyTorch 실습과 같고, MLP 입력(ID 임베딩 대신 34개 특징)과 DAE 손실(Masked BCE 대신 분포 MSE)은 다릅니다. 대응 관계는 12장 표를 보세요.</p>
+</main>
+</body>
+</html>

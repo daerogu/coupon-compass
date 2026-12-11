@@ -1,0 +1,13 @@
+{
+ "cutoff": "2012-06-17 12:00:00",
+ "purchasers": 22665,
+ "coupons_sold": 18950,
+ "types": 159,
+ "density_user_coupon_pct": 0.03616213438012767,
+ "density_user_type_pct": 2.984930911956623,
+ "train_window_pairs_val": 2243140,
+ "train_window_pos_val": 12190,
+ "train_window_pos_rate_pct": 0.5434346496429112,
+ "sampled_neg_per_pos": 10,
+ "sampled_pos_rate_pct": 9.090909090909092
+}

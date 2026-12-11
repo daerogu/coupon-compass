@@ -1,0 +1,25 @@
+# Render Blueprint: 저장소 연결 후 New > Blueprint 로 생성
+services:
+  - type: web
+    name: coupon-compass-api
+    runtime: python
+    rootDir: apps/api
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SIM_API_KEY
+        sync: false   # 시뮬레이터만 아는 긴 임의 문자열. 가상 사용자 적재에만 쓴다
+      - key: HUMAN_LOGS
+        value: 'true'   # v6.0 실사용자 익명 기록(/human/batch). 끄려면 false
+      - key: MODEL_VERSION
+        value: v4.1-web
+      - key: ALLOWED_ORIGINS
+        sync: false   # 예: https://coupon-compass-kaist.vercel.app (여러 개면 쉼표)

@@ -1,0 +1,45 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: pip install -r apps/api/requirements.txt pytest
+      - name: 단위·API 테스트 (tests/ 전체)
+        run: pytest -q tests/
+      - name: Python ↔ JS 엔진 결과 일치
+        run: python tests/make_cases.py && node tests/parity.test.mjs
+      - name: 체험 흐름 테스트 (jsdom)
+        run: npm install && npm run test:flow
+      - name: DB 스키마 v2.1 + 마이그레이션 v6.0 스모크 (PostgreSQL 16)
+        env: { PGPASSWORD: postgres }
+        run: |
+          psql -h localhost -U postgres -c "create role anon" -c "create role authenticated"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f supabase/schema_v2_1.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f supabase/seed_v2_1.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f tests/sql/schema_v2_1_smoke.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f supabase/migration_v6_0.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f supabase/migration_v6_0.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f tests/sql/schema_v2_1_smoke.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f tests/sql/migration_v6_0_smoke.sql
+      - name: 가상 사용자 시뮬레이터 → API → DB 통합 (로컬 Postgres)
+        env: { PG_DSN: 'host=localhost user=postgres password=postgres dbname=postgres', SIM_API_KEY: test, HUMAN_LOGS: 'true' }
+        run: |
+          pip install "psycopg[binary]" uvicorn
+          python tests/integration/pg_api.py & sleep 4
+          node sim/run.mjs --kind smoke --n 5 --api http://127.0.0.1:8799
+          curl -sf -X POST http://127.0.0.1:8799/human/batch -H 'Content-Type: application/json' -d '{"sessions":[{"session_id":"web-ci-0001","started_at":"2026-12-10T00:00:00Z","device_class":"desktop","entry_page":"coupons"}],"events":[{"client_event_id":"00000000-0000-4000-8000-00000000c1c1","session_id":"web-ci-0001","client_seq":1,"event_type":"hub_view","event_at":"2026-12-10T00:00:01Z"}]}'
+          PGPASSWORD=postgres psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "do \$\$ begin if (select sessions from human_kpi) < 1 then raise exception 'human batch not stored'; end if; end \$\$" 
+          PGPASSWORD=postgres psql -h localhost -U postgres -f supabase/post_load_checks.sql

@@ -1,0 +1,34 @@
+{
+ "coupon": "6d0a997acf143496aa621867244efac7",
+ "genre": "기타",
+ "catalog_price": 1000,
+ "discount_price": 100,
+ "rate": 90,
+ "disp": "2012-06-19 12:00:00 ~ 2012-06-23 12:00:00",
+ "n_user_days_with_coupon": 370,
+ "HR_full_with": 0.2756756756756757,
+ "HR_notype_with": 0.9783783783783784,
+ "HR_full_without": 0.43485148514851485,
+ "HR_notype_without": 0.4269306930693069,
+ "HR_full_all": 0.41450777202072536,
+ "HR_notype_all": 0.49740932642487046,
+ "median_rank_full": 14.0,
+ "median_rank_notype": 1.0,
+ "coupon_type_pop_by_day": {
+  "2012-06-19": 406.73,
+  "2012-06-20": 395.17,
+  "2012-06-21": 401.0,
+  "2012-06-22": 348.3
+ },
+ "candidate_type_pop_median": 7.0,
+ "candidate_type_pop_p99": 38.5,
+ "net_hits_by_day": {
+  "2012-06-17": 5,
+  "2012-06-18": -8,
+  "2012-06-19": 161,
+  "2012-06-20": 71,
+  "2012-06-21": -1,
+  "2012-06-22": 12
+ },
+ "note": "분석 전용. 검증 기간에서는 유형 제거 효과가 없어(−0.1%p) Full MLP를 유지한다. type_share·type_pop을 함께 뺐으므로 어느 쪽이 직접 원인인지는 확정하지 않는다."
+}

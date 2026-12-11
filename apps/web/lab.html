@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coupon Compass · 실험실</title>
+<meta name="description" content="숫자 뒤의 근거: 원본 데이터 검증, 23개 평가 설정 비교, 신규 사용자 실험, 피처 제거 실험, 정확도·다양성 추천 방식, 부트스트랩, 재현성">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/shop.css">
+<link rel="stylesheet" href="assets/css/project.css">
+<link rel="stylesheet" href="assets/css/lab.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><i></i>Coupon Compass</a>
+    <nav class="nav" aria-label="사이트"><a href="index.html">서비스 소개</a><a href="insights.html">연구 인사이트</a><a href="lab.html" aria-current="page">실험실</a><a href="project.html">프로젝트 상세</a></nav>
+    <a class="cta" href="experience.html">서비스 체험</a><a class="cta2" href="coupons.html" title="세상의 모든 쿠폰"><span class="l">세상의 모든 쿠폰</span><span class="s">세.모.쿠</span> <sup>β</sup></a>
+  </div>
+</header>
+<div class="phead"><div class="wrap"><p class="eyebrow">RESEARCH &amp; VALIDATION LAB</p><h1>숫자 뒤의 근거를 직접 확인하세요</h1>
+  <p>보고서와 인사이트에 다 싣지 못한 실험 결과를 모았습니다. 탭마다 무엇을 알고 싶었는지, 어떻게 쟀는지, 무엇이 나왔는지, 어디까지 믿을 수 있는지를 적었습니다. 제목 옆 태그에 마우스를 올리면 그 값이 어떻게 정해졌는지 볼 수 있습니다.</p></div></div>
+<main class="lab-wrap">
+  <nav class="lab-tabs" role="tablist" id="tabs"></nav>
+  <div id="panes"></div>
+  <p class="ci" style="margin-top:28px">모두 과거 로그로 재현한 오프라인 결과이고, 평가 대상은 그날 무언가를 산 사용자·날짜 단위입니다. 실제 사용자의 구매 전환 효과를 증명한 숫자가 아닙니다. 가상 사용자 시뮬레이션 탭은 배포 후 시뮬레이션을 마친 뒤 추가합니다.</p>
+</main>
+<footer class="site"><div class="wrap">Coupon Compass · KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · v6.1<br><span class="lognote">서비스 개선과 수업 프로젝트 분석을 위해 이 사이트에서의 선택·클릭을 익명으로 기록해요. 이름·연락처는 받지 않아요.</span></div></footer>
+<script src="data/results.js"></script>
+<script src="data/segments.js"></script>
+<script src="assets/js/lab.js"></script>
+<script src="config.js"></script>
+<script src="assets/js/events.js"></script>
+<script>if(window.CCState)window.CCState.track('page_view',null,{surface:'lab'});</script>
+</body>
+</html>

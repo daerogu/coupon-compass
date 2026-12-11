@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3F0F6"/><stop offset="1" stop-color="#A7C9DA"/></linearGradient>
+<radialGradient id="glow" cx=".3" cy=".25" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#1b2433" flood-opacity=".22"/></filter></defs>
+<rect width="400" height="300" fill="url(#bg)"/><rect width="400" height="300" fill="url(#glow)"/>
+
+<rect y="220" width="400" height="80" fill="#7DA2B8"/>
+<g filter="url(#sh)"><rect x="230" y="40" width="130" height="170" rx="65" fill="#F4F8FA"/><rect x="242" y="52" width="106" height="146" rx="53" fill="#CFE3EC"/></g>
+<g filter="url(#sh)"><path d="M70 110c0-50 90-50 90 0v60H70z" fill="#3B2A22"/><circle cx="115" cy="120" r="34" fill="#F1C6A4"/><path d="M80 110c10-30 60-36 74-6-20-6-50-6-74 6z" fill="#3B2A22"/></g>
+<path d="M190 150l20-50 8 3-18 50z" fill="#9AA6AD"/><path d="M186 160l28-6" stroke="#9AA6AD" stroke-width="6"/><circle cx="214" cy="96" r="6" fill="#E8A317"/></svg>

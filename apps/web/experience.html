@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coupon Compass · 서비스 체험</title>
+<meta name="description" content="AI 맞춤 혜택 추천 → 탐색·저장 → 가상 예산 모의구매 → 나의 혜택 소비 성향 리포트 → 성향에 맞는 실제 혜택">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/shop.css">
+<link rel="stylesheet" href="assets/css/benefits.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><i></i>Coupon Compass</a>
+    <nav class="nav" aria-label="사이트"><a href="index.html">서비스 소개</a><a href="insights.html">연구 인사이트</a><a href="lab.html">실험실</a><a href="project.html">프로젝트 상세</a></nav>
+    <a class="cta" href="experience.html" aria-current="page">서비스 체험</a><a class="cta2" href="coupons.html" title="세상의 모든 쿠폰"><span class="l">세상의 모든 쿠폰</span><span class="s">세.모.쿠</span> <sup>β</sup></a>
+  </div>
+</header>
+<main class="shop" id="app" aria-live="polite"></main>
+<div class="overlay" id="ov" hidden><div class="modal2" role="dialog" aria-modal="true" aria-labelledby="mt" id="modal" style="position:relative"></div></div>
+<footer class="site"><div class="wrap">Coupon Compass · KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · 연구용 체험(실제 결제 없음) · 쿠폰 정보는 2012년 Ponpare 공개 데이터, 그림은 분야별 대표 그림<br><span class="lognote">서비스 개선과 수업 프로젝트 분석을 위해 이 사이트에서의 선택·클릭을 익명으로 기록해요. 이름·연락처는 받지 않아요.</span></div></footer>
+<script src="config.js"></script>
+<script src="data/model.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/events.js"></script>
+<script src="assets/js/recommender.js"></script>
+<script src="assets/js/persona.js"></script>
+<script src="assets/js/report.js"></script>
+<script src="data/benefits.js"></script>
+<script src="assets/js/benefits.js"></script>
+<script src="assets/js/shop.js"></script>
+</body>
+</html>

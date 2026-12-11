@@ -1,0 +1,14 @@
+{
+  "name": "coupon-compass",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:parity": "python tests/make_cases.py && node tests/parity.test.mjs",
+    "test:flow": "node tests/flow.test.mjs",
+    "sim:dry": "node sim/run.mjs --n 20 --dry-run",
+    "sim:exp1": "node sim/exp1.mjs --n 300"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

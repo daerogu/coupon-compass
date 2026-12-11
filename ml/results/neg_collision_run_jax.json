@@ -1,0 +1,17 @@
+{
+ "ncf_gmf": {
+  "draws": 42076224,
+  "collision_rate": 0.23401268136608455,
+  "unresolved": 0
+ },
+ "ncf_mlp": {
+  "draws": 42076224,
+  "collision_rate": 0.23401268136608455,
+  "unresolved": 0
+ },
+ "ncf_neumf": {
+  "draws": 42076224,
+  "collision_rate": 0.23401268136608455,
+  "unresolved": 0
+ }
+}

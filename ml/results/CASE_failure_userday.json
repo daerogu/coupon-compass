@@ -1,0 +1,98 @@
+{
+ "day": "2012-06-19 12:00:00",
+ "n_candidates": 252,
+ "answer": {
+  "genre": "기타",
+  "price": 100,
+  "rate": 90,
+  "ken": "東京都"
+ },
+ "answer_rank": 14,
+ "answer_score": 0.1263,
+ "answer_type_pop": 406.7,
+ "user_recent_history": [
+  {
+   "kind": "조회",
+   "genre": "숙박",
+   "price": 6380,
+   "rate": 53,
+   "ken": "長崎県"
+  },
+  {
+   "kind": "조회",
+   "genre": "숙박",
+   "price": 4880,
+   "rate": 51,
+   "ken": "熊本県"
+  },
+  {
+   "kind": "조회",
+   "genre": "숙박",
+   "price": 3500,
+   "rate": 72,
+   "ken": "沖縄県"
+  },
+  {
+   "kind": "조회",
+   "genre": "음식",
+   "price": 2620,
+   "rate": 60,
+   "ken": "福岡県"
+  },
+  {
+   "kind": "조회",
+   "genre": "음식",
+   "price": 1500,
+   "rate": 51,
+   "ken": "福岡県"
+  }
+ ],
+ "top5": [
+  {
+   "rank": 1,
+   "score": 0.8856,
+   "type_pop": 15.1,
+   "genre": "음식",
+   "price": 1500,
+   "rate": 51,
+   "ken": "福岡県"
+  },
+  {
+   "rank": 2,
+   "score": 0.3811,
+   "type_pop": 15.2,
+   "genre": "택배·배송",
+   "price": 1980,
+   "rate": 81,
+   "ken": "東京都"
+  },
+  {
+   "rank": 3,
+   "score": 0.3571,
+   "type_pop": 53.0,
+   "genre": "기타",
+   "price": 1000,
+   "rate": 66,
+   "ken": "東京都"
+  },
+  {
+   "rank": 4,
+   "score": 0.3323,
+   "type_pop": 13.2,
+   "genre": "택배·배송",
+   "price": 2900,
+   "rate": 65,
+   "ken": "福岡県"
+  },
+  {
+   "rank": 5,
+   "score": 0.3274,
+   "type_pop": 11.9,
+   "genre": "음식",
+   "price": 2620,
+   "rate": 60,
+   "ken": "福岡県"
+  }
+ ],
+ "note": "분석 전용. 후보 분포 대비 극단값(유형 인기)의 영향을 보여 주는 사용자 하루. 원인 피처는 확정하지 않는다(유형 묶음을 함께 제거한 실험)."
+}

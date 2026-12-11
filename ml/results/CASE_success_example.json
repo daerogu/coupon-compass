@@ -1,0 +1,101 @@
+{
+ "day": "2012-06-17 12:00:00",
+ "user_recent_history": [
+  {
+   "kind": "조회",
+   "genre": "헤어",
+   "price": 4500,
+   "rate": 78,
+   "ken": "大阪府"
+  },
+  {
+   "kind": "조회",
+   "genre": "음식",
+   "price": 2980,
+   "rate": 50,
+   "ken": "大阪府"
+  },
+  {
+   "kind": "조회",
+   "genre": "헤어",
+   "price": 4500,
+   "rate": 78,
+   "ken": "大阪府"
+  },
+  {
+   "kind": "조회",
+   "genre": "네일·아이",
+   "price": 3190,
+   "rate": 68,
+   "ken": "大阪府"
+  },
+  {
+   "kind": "조회",
+   "genre": "택배·배송",
+   "price": 6980,
+   "rate": 52,
+   "ken": "埼玉県"
+  }
+ ],
+ "top5": [
+  {
+   "rank": 1,
+   "score": 0.8148,
+   "seen": false,
+   "is_answer": true,
+   "genre": "음식",
+   "price": 400,
+   "rate": 50,
+   "ken": "大阪府"
+  },
+  {
+   "rank": 2,
+   "score": 0.5219,
+   "seen": false,
+   "is_answer": false,
+   "genre": "택배·배송",
+   "price": 1100,
+   "rate": 62,
+   "ken": "東京都"
+  },
+  {
+   "rank": 3,
+   "score": 0.4866,
+   "seen": false,
+   "is_answer": false,
+   "genre": "택배·배송",
+   "price": 1980,
+   "rate": 81,
+   "ken": "東京都"
+  },
+  {
+   "rank": 4,
+   "score": 0.3613,
+   "seen": false,
+   "is_answer": false,
+   "genre": "헤어",
+   "price": 2980,
+   "rate": 72,
+   "ken": "大阪府"
+  },
+  {
+   "rank": 5,
+   "score": 0.3613,
+   "seen": false,
+   "is_answer": false,
+   "genre": "택배·배송",
+   "price": 1100,
+   "rate": 57,
+   "ken": "東京都"
+  }
+ ],
+ "features_of_top1": {
+  "content_cos": 0.571,
+  "ken_share": 0.601,
+  "pref_in_area": 0.0,
+  "genre_share": 0.267,
+  "type_pop": 17.269,
+  "is_new": 1.0,
+  "rate": 50.0
+ }
+}

@@ -1,0 +1,42 @@
+/* Coupon Compass design tokens — 색·타이포·간격은 이 파일 한 곳에서만 관리한다 */
+:root{
+  --font-sans:"IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#EAEFF5;
+  --ink:#14233B; --ink-2:#3A4A63; --muted:#5A6679; --line:#D6DDE7;
+  --navy:#13223B; --navy-ink:#F3F5F8;
+  --accent:#E8A317; --accent-soft:#FBF0D4; --accent-ink:#4A3300;
+  --real:#12756B; --real-soft:#DDF1EE;
+  --warn:#B4452B; --warn-soft:#FBE6DF;
+  --bar-a:#14233B; --bar-b:#D99A12; --bar-c:#12756B;
+  --r-sm:6px; --r-md:10px; --r-lg:16px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:40px; --sp-7:64px;
+  --fs-xs:.75rem; --fs-sm:.875rem; --fs-md:1rem; --fs-lg:1.25rem; --fs-xl:1.75rem; --fs-2xl:2.5rem;
+  --shadow:0 1px 2px rgba(20,35,59,.06),0 6px 20px rgba(20,35,59,.06);
+  --maxw:1180px;
+  --sale:#D93A3A;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1626; --surface:#16233A; --surface-2:#1D2D48;
+    --ink:#E8EDF5; --ink-2:#C3CDDC; --muted:#9AA8BF; --line:#2A3A55;
+    --navy:#0A111F; --navy-ink:#E8EDF5;
+    --accent:#F0B93A; --accent-soft:#3A2F12; --accent-ink:#FFE9B0;
+    --real:#4FC3B3; --real-soft:#12332F;
+    --warn:#F08A6E; --warn-soft:#3B1E16; --sale:#FF6B6B;
+    --bar-a:#7FA2D6; --bar-b:#F0B93A; --bar-c:#4FC3B3;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1626; --surface:#16233A; --surface-2:#1D2D48;
+  --ink:#E8EDF5; --ink-2:#C3CDDC; --muted:#9AA8BF; --line:#2A3A55;
+  --navy:#0A111F; --navy-ink:#E8EDF5;
+  --accent:#F0B93A; --accent-soft:#3A2F12; --accent-ink:#FFE9B0;
+  --real:#4FC3B3; --real-soft:#12332F;
+  --warn:#F08A6E; --warn-soft:#3B1E16;
+  --bar-a:#7FA2D6; --bar-b:#F0B93A; --bar-c:#4FC3B3;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3);
+  color-scheme:dark;
+}

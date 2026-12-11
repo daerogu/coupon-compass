@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>세상의 모든 쿠폰 · Beta | Coupon Compass</title>
+<meta name="description" content="흩어진 쿠폰을 한곳에 모아 내 소비 성향 순서로. Coupon Compass의 베타 서비스 미리보기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/benefits.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><i></i>Coupon Compass</a>
+    <nav class="nav" aria-label="사이트"><a href="index.html">서비스 소개</a><a href="insights.html">연구 인사이트</a><a href="lab.html">실험실</a><a href="project.html">프로젝트 상세</a></nav>
+    <a class="cta" href="experience.html">서비스 체험</a><a class="cta2" href="coupons.html" title="세상의 모든 쿠폰" aria-current="page"><span class="l">세상의 모든 쿠폰</span><span class="s">세.모.쿠</span> <sup>β</sup></a>
+  </div>
+</header>
+
+<section class="hub-hero">
+  <div class="in">
+    <p class="eyebrow">BETA · 정식 오픈 준비 중</p>
+    <h1>세상의 모든 쿠폰<span class="beta">BETA</span></h1>
+    <p class="nick">세.모.쿠</p>
+    <p class="lead">여기저기 흩어진 쿠폰을 한곳에 모아, 매일 내 순서로 골라 드려요. 정식 오픈하면 이렇게 쓰게 돼요.</p>
+  </div>
+</section>
+
+<main class="hub-main">
+  <section class="hub-sec" aria-labelledby="h-demo">
+    <div class="demo-head">
+      <div><h2 id="h-demo">세.모.쿠의 하루</h2><p class="sub"><span class="tag-concept">콘셉트 화면 · 아직 동작하지 않아요</span></p></div>
+      <button class="btn" type="button" id="replay">다시 보기</button>
+    </div>
+    <div class="hub-row" id="rowType" role="group" aria-label="소비 성향"></div>
+    <div class="phones" id="phones"></div>
+  </section>
+
+  <section class="hub-sec" aria-labelledby="h-list">
+    <div class="demo-head"><div><h2 id="h-list">지금 미리 보는 실제 혜택</h2><p class="sub" id="listSub"></p></div></div>
+    <div class="brow" id="grid"></div>
+  </section>
+
+  <section class="hub-sec" aria-labelledby="h-fut">
+    <h2 id="h-fut">정식 오픈 후 기능</h2>
+    <div class="fut">
+      <div><span class="k">01</span><b>매일 아침, 내 쿠폰 5개</b><p>모든 쿠폰 가운데 내 성향과 오늘 상황에 맞는 5개를 골라 드려요. 맞춤 4개에 새로운 분야 1개를 섞어요.</p></div>
+      <div><span class="k">02</span><b>마감 전에 알림</b><p>쿠폰은 금방 사라져요. 저장한 쿠폰이 끝나기 전에 알려 드려요.</p></div>
+      <div><span class="k">03</span><b>내 유형 전용 혜택</b><p>브랜드와 함께 소비 성향별 전용 쿠폰을 준비해요.</p></div>
+      <div><span class="k">04</span><b>쓸수록 정확해지는 리포트</b><p>실제로 쓴 쿠폰이 쌓이면 소비 성향 리포트도 다달이 새로 그려져요.</p></div>
+    </div>
+  </section>
+
+  <div class="openwant"><div><b>정식 오픈이 기대된다면 눌러 주세요</b><p>연락처는 받지 않아요. 누른 횟수만 세어 오픈 준비에 참고해요.</p></div><button class="btn want" type="button" id="want">정식 오픈이 기대돼요</button></div>
+  <p class="bnote">콘셉트 페이지예요. 브랜드와 제휴하지 않았어요.</p>
+</main>
+<footer class="site"><div class="wrap">Coupon Compass · KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · 세상의 모든 쿠폰은 베타 콘셉트 페이지예요 · v6.1<br><span class="lognote">서비스 개선과 수업 프로젝트 분석을 위해 이 사이트에서의 선택·클릭을 익명으로 기록해요. 이름·연락처는 받지 않아요.</span></div></footer>
+<script src="config.js"></script>
+<script src="data/benefits.js"></script>
+<script src="assets/js/events.js"></script>
+<script src="assets/js/persona.js"></script>
+<script src="assets/js/benefits.js"></script>
+<script src="assets/js/coupons.js"></script>
+</body>
+</html>
