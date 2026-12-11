@@ -17,6 +17,7 @@ import { simulateSession, CLOCK, SIM_VERSION } from './run.mjs';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const a = process.argv.slice(2), arg = (k, d) => { const i = a.indexOf(k); return i >= 0 ? +a[i + 1] : d; };
 const SEED = arg('--seed', 20261212), PER_TYPE = arg('--per-type', 30), PER_SC = arg('--per-scenario', 20);
+const PV = a.includes('--profiles-v2') ? 'p2' : 'p1', ONLY_TYPES = a.includes('--only-types');   // p2: 유형과 무관한 분야 취향을 고르게 해서 그 유형의 기준이 선택을 좌우하게 한 설계
 const OUT = path.join(DIR, 'out'); fs.mkdirSync(OUT, { recursive: true });
 
 const H = loadHost({ rand: rng(SEED ^ 0x5bd1e995), now: () => CLOCK.t });
@@ -55,6 +56,28 @@ const PROFILE = {
   planner: (t, r) => set(t, { planning_tendency: 0.95, price_sensitivity: 0.05, browse_count: 14 }),
   balanced: (t, r) => set(t, { preference_concentration: 0.5, price_sensitivity: 0.5, discount_sensitivity: 0.5, planning_tendency: 0.5, novelty_preference: 0.4, browse_count: 8 }),
 };
+// p2(더 뚜렷한 설계): 유형과 상관없는 분야 취향은 고르게(flat) 두어, 효용에서 분야 항목이 선택을 좌우하지 않고 그 유형의 기준(할인·가격·계획 등)이 드러나게 한다.
+const flat = (gs) => Object.fromEntries(st.genres.map((g) => [g, gs.includes(g) ? +(1 / gs.length).toFixed(4) : 0.0001]));
+const ALL = st.genres.filter((g) => g !== '기타');
+const PROFILE2 = {
+  focus: (t, r) => set(t, { genre_weights: weights([r.pick(BIG)], 0.95, r), preference_concentration: 0.98, novelty_preference: 0.02, planning_tendency: 0.6 }),
+  discover: (t, r) => set(t, { genre_weights: flat(ALL), preference_concentration: 0.1, novelty_preference: 0.9, planning_tendency: 0.6 }),
+  hunter: (t, r) => set(t, { genre_weights: flat(ALL), preference_concentration: 0.1, discount_sensitivity: 1.0, price_sensitivity: 0.3, novelty_preference: 0.6, planning_tendency: 0.6, browse_count: 10 }),
+  premium: (t, r) => set(t, { genre_weights: flat(EXP.filter((g) => st.genres.includes(g))), price_sensitivity: -1.0, discount_sensitivity: 0.3, planning_tendency: 0.7 }),
+  smart: (t, r) => set(t, { genre_weights: flat(ALL), price_sensitivity: 1.0, discount_sensitivity: 0.5, planning_tendency: 0.6 }),
+  careful: (t, r) => set(t, { genre_weights: flat(ALL), browse_count: 20, planning_tendency: 0.6, novelty_preference: 0.4 }),
+  planner: (t, r) => set(t, { genre_weights: flat(ALL), planning_tendency: 1.0, price_sensitivity: 0.0, browse_count: 14 }),
+  balanced: (t, r) => set(t, { genre_weights: flat(ALL), preference_concentration: 0.5, price_sensitivity: 0.5, discount_sensitivity: 0.5, planning_tendency: 0.5, novelty_preference: 0.4, browse_count: 8 }),
+};
+const SURVEY2 = {
+  discover: (t, r) => ({ genres: [r.pick(BIG)], price: 'any', rate: 'any', region: 'any', priority: 'category' }),
+  balanced: (t, r) => ({ genres: ALL.slice(), price: 'any', rate: 'any', region: 'any', priority: 'category' }),
+  hunter: (t, r) => ({ genres: ALL.slice(), price: 'any', rate: '50', region: 'any', priority: 'discount' }),
+  smart: (t, r) => ({ genres: ALL.slice(), price: 'low', rate: 'any', region: 'any', priority: 'price' }),
+  premium: (t, r) => ({ genres: EXP.filter((g) => st.genres.includes(g)), price: 'high', rate: 'any', region: 'any', priority: 'category' }),
+  careful: (t, r) => ({ genres: ALL.slice(), price: 'any', rate: 'any', region: 'any', priority: 'category' }),
+  planner: (t, r) => ({ genres: ALL.slice(), price: 'any', rate: 'any', region: 'any', priority: 'category' }),
+};
 // 새로운 취향 발견자: 설문에는 실제로 덜 좋아하는 분야 하나만 고른다(설문과 실제 선택이 갈리게)
 const SURVEY = {
   discover: (t, r) => ({ genres: [BIG.slice().sort((x, y) => t.genre_weights[x] - t.genre_weights[y])[0]], price: 'any', rate: 'any', region: 'any', priority: 'category' }),
@@ -89,7 +112,7 @@ const byType = {};
 for (const k of ORDER) {
   const runId = `check-type-${k}`, rows = [];
   for (let i = 0; i < PER_TYPE; i++) {
-    const s = run(runId, i, { profile: PROFILE[k], survey: SURVEY[k] });
+    const s = run(runId, i, PV === 'p2' ? { profile: PROFILE2[k], survey: SURVEY2[k] } : { profile: PROFILE[k], survey: SURVEY[k] });
     const res = s.result || null;
     const row = { intended: k, agent: `${runId}-${i + 1}`, error: s.error || null, reached_report: !!res, n_confirmed: res ? res.confirmed_ids.length : 0,
       judged: res ? res.persona_key : null, provisional: res ? res.persona_provisional : null, secondary: res ? res.secondary_keys.join('|') : '',
@@ -109,16 +132,17 @@ for (const k of ORDER) {
 }
 const RULE = (typeRows.find((x) => x.rule) || {}).rule || 'unknown';
 const reachedTypes = ORDER.filter((k) => ORDER.some((j) => confusion[j][k] > 0));
-const typesOut = { experiment: '② 유형별 점검', seed: SEED, per_type: PER_TYPE, simulator_version: SIM_VERSION, rule_version: RULE, utility: 'U1 (프리미엄만 가격 민감도 −0.8로 확장)',
+const typesOut = { experiment: '② 유형별 점검', profiles: PV === 'p2' ? 'p2: 유형과 무관한 분야 취향은 고르게, 설문도 그 유형답게' : 'p1: 유형 기준만 정하고 나머지는 무작위', seed: SEED, per_type: PER_TYPE, simulator_version: SIM_VERSION, rule_version: RULE, utility: 'U1 (프리미엄만 가격 민감도 −0.8로 확장)',
   note: '유형을 정해 만든 가상 사용자로 판정 규칙의 동작·일관성을 점검한 것이며, 사람의 성향을 맞히는 정확도 근거가 아니다.',
   summary: { n: typeRows.length, errors: typeRows.filter((x) => x.error).length, reached_report: typeRows.filter((x) => x.reached_report).length,
     types_reached: reachedTypes.length, types_reached_list: reachedTypes,
     overall_consistency: r3(mean(ORDER.map((k) => byType[k].consistency))), overall_consistency_full: r3(mean(ORDER.map((k) => byType[k].consistency_full).filter((x) => x != null))) },
   by_type: byType, confusion };
-fs.writeFileSync(path.join(OUT, `check_types_s${SEED}_${RULE}.json`), JSON.stringify(typesOut, null, 2));
+fs.writeFileSync(path.join(OUT, `check_types_s${SEED}_${RULE}${PV === 'p2' ? '_p2' : ''}.json`), JSON.stringify(typesOut, null, 2));
 const csv = (rows) => { const ks = Object.keys(rows[0]); return [ks.join(',')].concat(rows.map((r) => ks.map((k) => (r[k] == null ? '' : String(r[k]).replace(/,/g, ';'))).join(','))).join('\n') + '\n'; };
-fs.writeFileSync(path.join(OUT, `check_types_s${SEED}_${RULE}.csv`), csv(typeRows));
+fs.writeFileSync(path.join(OUT, `check_types_s${SEED}_${RULE}${PV === 'p2' ? '_p2' : ''}.csv`), csv(typeRows));
 
+if (ONLY_TYPES) { console.log(JSON.stringify(typesOut.summary)); process.exit(0); }
 // ---------- ③ ----------
 const scOut = { experiment: '③ 상황별 점검', seed: SEED, per_scenario: PER_SC, simulator_version: SIM_VERSION, scenarios: {} }, scRows = [];
 for (const [key, def] of Object.entries(SCEN)) {
