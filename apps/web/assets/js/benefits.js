@@ -43,12 +43,12 @@
       cp.style.setProperty('--c1',cp.dataset.b1);cp.style.setProperty('--c2',cp.dataset.b2);cp.style.setProperty('--ink',cp.dataset.bink);}},true);
   document.addEventListener('error',function(e){var im=e.target;if(!im.classList||!im.classList.contains('cp-img'))return;
     if(/\.png$/.test(im.getAttribute('src'))) im.setAttribute('src','assets/img/brands/'+im.dataset.k+'.svg'); else im.remove();},true);
-  /* 카드: o.tag = 'mine'(내 유형) | 'fit'(고른 유형에 맞음), o.nolink = 버튼만 두고 링크는 열지 않음(세.모.쿠 콘셉트 페이지) */
+  /* 카드: o.tag = 'mine'(내 유형) | 'fit'(고른 유형에 맞음), o.nolink = 버튼만 두고 링크는 열지 않음(세.모.쿠 콘셉트 페이지), o.nobtn = 버튼 없음(리포트 하단) */
   function card(b,o){o=o||{};
     return '<article class="bc" data-bid="'+b.id+'">'+thumb(b)+'<div class="bc-body">'+
       '<p class="bc-cat">'+esc(D.cats[b.cat]||'')+(o.tag==='mine'?'<span class="bc-st mine">내 성향</span>':(o.tag==='fit'?'<span class="bc-st fit">이 유형에 맞음</span>':''))+'</p>'+
       '<h3><span>'+esc(b.name)+'</span>'+esc(b.title)+'</h3><p class="bc-cond">'+esc(b.cond)+'</p>'+
-      (o.nolink?'<span class="bc-go off" role="link" aria-disabled="true" title="콘셉트 화면이라 연결하지 않았어요" data-bclick="'+b.id+'" data-nolink="1">혜택 보러 가기 ↗</span>'
+      (o.nobtn?'':o.nolink?'<span class="bc-go off" role="link" aria-disabled="true" title="콘셉트 화면이라 연결하지 않았어요" data-bclick="'+b.id+'" data-nolink="1">혜택 보러 가기 ↗</span>'
         :'<a class="bc-go" href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer" data-bclick="'+b.id+'">혜택 보러 가기 ↗</a>')+'</div></article>';}
   /* 유형의 혜택 목록: 대표 순서(picks) → 그 유형에 맞는 나머지. genres(설문 분야)가 있으면 맞는 분야를 앞으로(안정 정렬) */
   function listType(key,genres){var P=D.picks[key]||D.picks.balanced, seen={}, out=[];

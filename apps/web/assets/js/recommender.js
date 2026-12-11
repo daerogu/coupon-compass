@@ -51,7 +51,7 @@
   function reasonText(code,c,sv,k,topGenre){
     if(code==='profile') return k?'최근 살펴본 혜택(「'+GL(topGenre)+'」 등)과 분야·가격·할인 조건이 비슷해요':(svText(sv)?'설문에서 고른 조건('+svText(sv)+')과 잘 맞아요':'많이 찾는 혜택과 분야·가격 조건이 비슷해요');
     if(code==='region') return sv&&sv.region&&sv.region!=='any'?'선택한 이용 지역('+sv.region+')과 맞는 혜택이에요':'「'+c.region+'」에서 쓰는 혜택이라 점수가 올랐어요';
-    if(code==='popular') return c.is_new?'오늘 새로 올라온 혜택이에요':(c.pop>0?'구매 '+c.pop+'건으로 인기가 많은 혜택이에요':'비슷한 혜택들이 인기가 많아요');
+    if(code==='popular') return c.is_new?'오늘 새로 올라온 혜택이에요':(c.pop>0?c.pop+'명이 구매한 인기 혜택이에요':'비슷한 혜택들이 인기가 많아요');
     if(code==='price') return '할인율('+c.rate+'%)과 가격 조건이 좋은 편이에요';
     return '여러 조건이 고르게 맞아요';
   }
@@ -70,7 +70,7 @@
     var pool=ITEMS.filter(function(c){return !ex[c.id];}), prof=profile(effectiveEvents(ev,req.saved)), out=[], fallback=false, key=req.method_key;
     function pack(rows,fn){return rows.slice(0,k).map(function(o,i){var r=fn(o.c);return {coupon_id:o.c.id,rank:i+1,score:Math.round(o.s*1000)/1000,reason_code:r.code,reason:r.text};});}
     if(key==='popular'){
-      out=pack(pool.map(function(c){return {c:c,s:c.pop/POPMAX};}).sort(function(a,b){return b.s-a.s;}),function(c){return {code:'POPULAR',text:'체험용 카탈로그 기준 시점까지 구매 '+c.pop+'건 (Ponpare 집계)'};});
+      out=pack(pool.map(function(c){return {c:c,s:c.pop/POPMAX};}).sort(function(a,b){return b.s-a.s;}),function(c){return {code:'POPULAR',text:'지금까지 '+c.pop+'명이 구매한 혜택이에요'};});
     }else if(key==='survey'){
       if(!sv) fallback=true;
       out=pack(pool.map(function(c){return {c:c,s:ruleScore(c,sv)};}).sort(function(a,b){return b.s-a.s;}),function(c){

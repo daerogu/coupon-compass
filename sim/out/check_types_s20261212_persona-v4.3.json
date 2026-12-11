@@ -1,0 +1,223 @@
+{
+  "experiment": "② 유형별 점검",
+  "seed": 20261212,
+  "per_type": 30,
+  "simulator_version": "sim-1.0",
+  "rule_version": "persona-v4.3",
+  "utility": "U1 (프리미엄만 가격 민감도 −0.8로 확장)",
+  "note": "유형을 정해 만든 가상 사용자로 판정 규칙의 동작·일관성을 점검한 것이며, 사람의 성향을 맞히는 정확도 근거가 아니다.",
+  "summary": {
+    "n": 240,
+    "errors": 0,
+    "reached_report": 220,
+    "types_reached": 8,
+    "types_reached_list": [
+      "focus",
+      "discover",
+      "hunter",
+      "premium",
+      "smart",
+      "careful",
+      "planner",
+      "balanced"
+    ],
+    "overall_consistency": 0.398,
+    "overall_consistency_full": 0.344
+  },
+  "by_type": {
+    "focus": {
+      "name": "취향 확고형",
+      "n": 30,
+      "errors": 0,
+      "reached_report": 29,
+      "provisional": 5,
+      "judged_as_intended": 11,
+      "judged_as_intended_full": 11,
+      "n_full": 24,
+      "intended_in_secondary": 9,
+      "consistency": 0.379,
+      "consistency_full": 0.458,
+      "real_benefits_linked": 6
+    },
+    "discover": {
+      "name": "새로운 취향 발견자",
+      "n": 30,
+      "errors": 0,
+      "reached_report": 28,
+      "provisional": 15,
+      "judged_as_intended": 20,
+      "judged_as_intended_full": 6,
+      "n_full": 13,
+      "intended_in_secondary": 6,
+      "consistency": 0.714,
+      "consistency_full": 0.462,
+      "real_benefits_linked": 7
+    },
+    "hunter": {
+      "name": "알뜰한 혜택 탐험가",
+      "n": 30,
+      "errors": 0,
+      "reached_report": 30,
+      "provisional": 8,
+      "judged_as_intended": 10,
+      "judged_as_intended_full": 9,
+      "n_full": 22,
+      "intended_in_secondary": 7,
+      "consistency": 0.333,
+      "consistency_full": 0.409,
+      "real_benefits_linked": 9
+    },
+    "premium": {
+      "name": "프리미엄 경험 추구자",
+      "n": 30,
+      "errors": 0,
+      "reached_report": 25,
+      "provisional": 4,
+      "judged_as_intended": 6,
+      "judged_as_intended_full": 3,
+      "n_full": 21,
+      "intended_in_secondary": 4,
+      "consistency": 0.24,
+      "consistency_full": 0.143,
+      "real_benefits_linked": 9
+    },
+    "smart": {
+      "name": "스마트 실속 소비자",
+      "n": 30,
+      "errors": 0,
+      "reached_report": 28,
+      "provisional": 18,
+      "judged_as_intended": 6,
+      "judged_as_intended_full": 1,
+      "n_full": 10,
+      "intended_in_secondary": 17,
+      "consistency": 0.214,
+      "consistency_full": 0.1,
+      "real_benefits_linked": 8
+    },
+    "careful": {
+      "name": "신중한 혜택 탐색가",
+      "n": 30,
+      "errors": 0,
+      "reached_report": 27,
+      "provisional": 10,
+      "judged_as_intended": 18,
+      "judged_as_intended_full": 10,
+      "n_full": 17,
+      "intended_in_secondary": 9,
+      "consistency": 0.667,
+      "consistency_full": 0.588,
+      "real_benefits_linked": 6
+    },
+    "planner": {
+      "name": "계획적인 혜택 전략가",
+      "n": 30,
+      "errors": 0,
+      "reached_report": 27,
+      "provisional": 0,
+      "judged_as_intended": 13,
+      "judged_as_intended_full": 13,
+      "n_full": 27,
+      "intended_in_secondary": 5,
+      "consistency": 0.481,
+      "consistency_full": 0.481,
+      "real_benefits_linked": 6
+    },
+    "balanced": {
+      "name": "균형 잡힌 소비자",
+      "n": 30,
+      "errors": 0,
+      "reached_report": 26,
+      "provisional": 8,
+      "judged_as_intended": 4,
+      "judged_as_intended_full": 2,
+      "n_full": 18,
+      "intended_in_secondary": 0,
+      "consistency": 0.154,
+      "consistency_full": 0.111,
+      "real_benefits_linked": 7
+    }
+  },
+  "confusion": {
+    "focus": {
+      "focus": 11,
+      "discover": 0,
+      "hunter": 3,
+      "premium": 0,
+      "smart": 2,
+      "careful": 3,
+      "planner": 6,
+      "balanced": 4
+    },
+    "discover": {
+      "focus": 6,
+      "discover": 20,
+      "hunter": 1,
+      "premium": 0,
+      "smart": 1,
+      "careful": 0,
+      "planner": 0,
+      "balanced": 0
+    },
+    "hunter": {
+      "focus": 7,
+      "discover": 5,
+      "hunter": 10,
+      "premium": 0,
+      "smart": 2,
+      "careful": 2,
+      "planner": 3,
+      "balanced": 1
+    },
+    "premium": {
+      "focus": 2,
+      "discover": 4,
+      "hunter": 1,
+      "premium": 6,
+      "smart": 0,
+      "careful": 1,
+      "planner": 3,
+      "balanced": 8
+    },
+    "smart": {
+      "focus": 5,
+      "discover": 8,
+      "hunter": 3,
+      "premium": 0,
+      "smart": 6,
+      "careful": 6,
+      "planner": 0,
+      "balanced": 0
+    },
+    "careful": {
+      "focus": 5,
+      "discover": 2,
+      "hunter": 1,
+      "premium": 0,
+      "smart": 1,
+      "careful": 18,
+      "planner": 0,
+      "balanced": 0
+    },
+    "planner": {
+      "focus": 7,
+      "discover": 3,
+      "hunter": 1,
+      "premium": 0,
+      "smart": 3,
+      "careful": 0,
+      "planner": 13,
+      "balanced": 0
+    },
+    "balanced": {
+      "focus": 7,
+      "discover": 6,
+      "hunter": 3,
+      "premium": 0,
+      "smart": 3,
+      "careful": 0,
+      "planner": 3,
+      "balanced": 4
+    }
+  }
+}

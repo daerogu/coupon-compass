@@ -5,7 +5,7 @@
 //      ※ 유형을 정해 놓고 만든 사용자이므로 「리포트가 사람의 성향을 맞힌다」는 근거가 아니라 판정 규칙의 동작·일관성 점검이다.
 //   ③ 상황별 점검: 행동이 적은 사용자 · 둘러보는 도중 관심이 바뀌는 사용자 · 설문과 실제 취향이 다른 사용자 각 20명
 //   실행: node sim/checks.mjs [--seed 20261212] [--per-type 30] [--per-scenario 20]
-//   결과: sim/out/check_types_s<seed>.json·csv, sim/out/check_scenarios_s<seed>.json·csv
+//   결과: sim/out/check_types_s<seed>_<유형 규칙 버전>.json·csv, sim/out/check_scenarios_s<seed>.json·csv
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -94,7 +94,7 @@ for (const k of ORDER) {
     const row = { intended: k, agent: `${runId}-${i + 1}`, error: s.error || null, reached_report: !!res, n_confirmed: res ? res.confirmed_ids.length : 0,
       judged: res ? res.persona_key : null, provisional: res ? res.persona_provisional : null, secondary: res ? res.secondary_keys.join('|') : '',
       rate_pct: res ? res.axes.rate : null, price_pct: res ? res.axes.price : null, field: res ? res.axes.field : null, budget_use: res ? res.axes.budget : null,
-      n_explored: res ? res.n_explored_unique : null, n_behavior: s.debug ? s.debug.n_behavior : null };
+      n_explored: res ? res.n_explored_unique : null, n_behavior: s.debug ? s.debug.n_behavior : null, rule: res ? res.persona_rule_version : null };
     rows.push(row); typeRows.push(row);
     if (row.judged) confusion[k][row.judged]++;
   }
@@ -107,16 +107,17 @@ for (const k of ORDER) {
     consistency_full: r3(full.length ? full.filter((x) => x.judged === k).length / full.length : null),
     real_benefits_linked: (PICKS[k] || []).length };
 }
+const RULE = (typeRows.find((x) => x.rule) || {}).rule || 'unknown';
 const reachedTypes = ORDER.filter((k) => ORDER.some((j) => confusion[j][k] > 0));
-const typesOut = { experiment: '② 유형별 점검', seed: SEED, per_type: PER_TYPE, simulator_version: SIM_VERSION, rule_version: 'persona-v4.2.4', utility: 'U1 (프리미엄만 가격 민감도 −0.8로 확장)',
+const typesOut = { experiment: '② 유형별 점검', seed: SEED, per_type: PER_TYPE, simulator_version: SIM_VERSION, rule_version: RULE, utility: 'U1 (프리미엄만 가격 민감도 −0.8로 확장)',
   note: '유형을 정해 만든 가상 사용자로 판정 규칙의 동작·일관성을 점검한 것이며, 사람의 성향을 맞히는 정확도 근거가 아니다.',
   summary: { n: typeRows.length, errors: typeRows.filter((x) => x.error).length, reached_report: typeRows.filter((x) => x.reached_report).length,
     types_reached: reachedTypes.length, types_reached_list: reachedTypes,
     overall_consistency: r3(mean(ORDER.map((k) => byType[k].consistency))), overall_consistency_full: r3(mean(ORDER.map((k) => byType[k].consistency_full).filter((x) => x != null))) },
   by_type: byType, confusion };
-fs.writeFileSync(path.join(OUT, `check_types_s${SEED}.json`), JSON.stringify(typesOut, null, 2));
+fs.writeFileSync(path.join(OUT, `check_types_s${SEED}_${RULE}.json`), JSON.stringify(typesOut, null, 2));
 const csv = (rows) => { const ks = Object.keys(rows[0]); return [ks.join(',')].concat(rows.map((r) => ks.map((k) => (r[k] == null ? '' : String(r[k]).replace(/,/g, ';'))).join(','))).join('\n') + '\n'; };
-fs.writeFileSync(path.join(OUT, `check_types_s${SEED}.csv`), csv(typeRows));
+fs.writeFileSync(path.join(OUT, `check_types_s${SEED}_${RULE}.csv`), csv(typeRows));
 
 // ---------- ③ ----------
 const scOut = { experiment: '③ 상황별 점검', seed: SEED, per_scenario: PER_SC, simulator_version: SIM_VERSION, scenarios: {} }, scRows = [];

@@ -16,6 +16,11 @@
   function G(g){return window.CC_GL?window.CC_GL(g):g;}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
   function won(n){return (Math.round(n*KRW/100)*100).toLocaleString()+'원';}
+  /* v6.1 쿠폰 이름: 「지역 + 업종 + 정가(원) + 이용권」. 정가만큼 쓰는 쿠폰이라는 뜻이 이름에서 보이게 한다(택배는 「상품 ○원 상당」) */
+  function man(n){var v=Math.round(n*KRW/1000)*1000,m=Math.floor(v/10000),t=Math.round((v%10000)/1000);return (m?m+'만':'')+(t?(m?' ':'')+t+'천':'')+'원';}
+  var CAPN={'택배':'상품','기타':'생활 서비스','통신 강좌':'온라인 강좌'};
+  window.CATALOG.items.forEach(function(c){c.title=c.region==='전국 배송'?'전국 배송 '+(CAPN[c.capsule]||c.capsule)+' '+man(c.price)+' 상당':c.region_kr+' '+(CAPN[c.capsule]||c.capsule)+' '+man(c.price)+' 이용권';});
+  function useHow(c){return c.region==='전국 배송'?won(c.disc)+'에 사면 '+won(c.price)+' 상당의 상품을 집으로 받아요.':won(c.disc)+'에 사면 '+c.region_kr+' '+(CAPN[c.capsule]||c.capsule)+'에서 '+won(c.price)+'만큼 쓸 수 있어요.';}
   function hsh(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return Math.abs(h);}
   /* v4.5.1: 같은 카테고리라도 카드 그림이 겹치지 않게 변형을 늘림(쿠폰 ID로 고정 배정). 호텔은 세부 유형(료칸·민박 vs 호텔)에 맞춤 */
   var VAR={food:['food','food2','food3','food4','food5','food6'],delivery:['delivery','delivery2','delivery3','delivery4','delivery5'],hair:['hair','hair2'],relax:['relax','relax2'],nail:['nail','nail2']};
@@ -71,10 +76,10 @@
   function dd(s){return new Date(String(s).replace(' ','T'));}
   function daysLeft(c){return Math.max(0,Math.round((dd(c.dispEnd)-NOW)/864e5));}
   function leftChip(c){var d=daysLeft(c),open=dd(c.dispFrom).getTime()===NOW.getTime();return '<span class="dl'+(d<=1?' urgent':'')+'">'+(open?'오늘 오픈 · ':'')+(d<=1?'내일 마감':d+'일 남음')+'</span>';}
-  function saleText(c){var d=daysLeft(c),open=dd(c.dispFrom).getTime()===NOW.getTime(),start=Math.round((NOW-dd(c.dispFrom))/864e5);
-    return (open?'오늘 판매 시작':start+'일 전 판매 시작')+' · <b>'+(d<=1?'내일 마감':d+'일 남음')+'</b>';}
-  function useText(c){if(!c.vFrom)return '원본에 없음';var a=Math.round((dd(c.vFrom)-dd(c.dispEnd))/864e5),len=Math.round((dd(c.vEnd)-dd(c.vFrom))/864e5)+1;
-    return len+'일 동안 사용 가능 (판매 마감 '+(a<=1?'다음 날':a+'일 뒤')+'부터)';}
+  function saleText(c){var d=daysLeft(c),open=dd(c.dispFrom).getTime()===NOW.getTime();
+    return (open?'오늘 오픈 · ':'')+'<b>'+(d<=1?'내일 마감':d+'일 남음')+'</b>';}
+  function useText(c){if(!c.vFrom)return '-';var a=Math.round((dd(c.vFrom)-dd(c.dispEnd))/864e5),len=Math.round((dd(c.vEnd)-dd(c.vFrom))/864e5)+1;
+    return '판매 마감 '+(a<=1?'다음 날':a+'일 뒤')+'부터 '+len+'일';}
 
   /* ---------- 카드 ---------- */
   function mv(id,rank,prev){if(!prev||!prev.length)return '';var i=prev.indexOf(id);if(i<0)return '<span class="mv nw">NEW</span>';var d=(i+1)-rank;
@@ -86,12 +91,13 @@
     var data=' data-id="'+id+'" data-surface="'+esc(ctx.surface||'')+'"'+(ctx.rid?' data-rid="'+ctx.rid+'" data-rank="'+ctx.rank+'"':'');
     var lab=ctx.surface==='ai_top5'?(ctx.explore?'<span class="ex">탐색 추천</span>':'AI 맞춤 추천'):'';
     return '<article class="pc'+(ctx.mini?' mini':'')+'"'+data+' data-open="1">'+
-      '<div class="ph">'+img(c,ctx.surface||'')+(ctx.rank&&ctx.surface==='ai_top5'?'<span class="rk">'+ctx.rank+'</span>':'')+mv(id,ctx.rank,ctx.prev)+
+      '<div class="ph">'+img(c,ctx.surface||'')+(ctx.rank&&ctx.surface==='ai_top5'?'<span class="rk">'+ctx.rank+'</span>':'')+(ctx.hint?'<span class="taphint">눌러서 추천 이유 보기</span>':'')+mv(id,ctx.rank,ctx.prev)+
       '<button class="heart" type="button" data-heart="1" aria-pressed="'+saved+'" aria-label="관심 혜택 '+(saved?'해제':'저장')+'">'+(saved?'♥':'♡')+'</button>'+leftChip(c)+'</div>'+
       '<div class="cat">'+esc(G(c.genre))+(lab?' · '+lab:'')+'</div>'+
       '<h3>'+esc(c.title)+'</h3>'+
       '<div class="pr"><span class="rt">'+c.rate+'%</span><span class="won">'+won(c.disc)+'</span><s>'+won(c.price)+'</s></div>'+
       (ctx.pct!==undefined?'<div class="share" title="보이는 5개 안에서의 상대 점수예요. 구매 확률은 아니에요."><span>추천 비중 '+ctx.pct+'%</span><span class="b"><i style="width:'+Math.max(3,ctx.pct)+'%"></i></span></div>':'')+
+      (ctx.surface==='ai_top5'&&!ctx.mini?'<span class="seewhy">추천 이유 보기 ›</span>':'')+
       (ctx.mini?'':'<button class="add'+(inC?' on':'')+'" type="button" data-cart="1"'+(over?' disabled':'')+'>'+(inC?'장바구니 담김 ✓':(over?'예산 초과':'장바구니 담기'))+'</button>')+
       '</article>';
   }
@@ -102,7 +108,7 @@
     function b(k,t,n){return '<button type="button" data-nav="'+k+'" aria-current="'+(v===k)+'">'+t+(n?'<span class="n">'+n+'</span>':'')+'</button>';}
     return '<div class="wallet"><div><div class="lbl">나의 남은 가상 예산</div><div class="amt">'+won(l)+'</div></div>'+
       '<div class="meter" aria-label="예산 사용률"><i style="width:'+Math.min(100,100*spent()/BUDGET_())+'%"></i></div>'+
-      '<nav aria-label="체험 메뉴">'+b('home','추천 홈')+b('saved','관심 혜택',S().saved.length)+b('cart','장바구니',S().cart.length)+b('report','리포트')+'</nav></div>';
+      '<nav aria-label="체험 메뉴">'+b('home','추천 홈')+b('saved','관심 혜택',S().saved.length)+b('cart','장바구니',S().cart.length)+b('report','리포트')+'<button type="button" class="howbtn" data-tut="1" aria-label="이용 방법 보기">?</button></nav></div>';
   }
 
   /* ---------- 온보딩(설문) ---------- */
@@ -111,10 +117,10 @@
     function radios(n,list,cur){return '<div class="opts">'+list.map(function(o){return '<label class="opt"><input type="radio" name="'+n+'" value="'+esc(o[0])+'"'+(cur===o[0]?' checked':'')+'><span>'+esc(o[1])+'</span></label>';}).join('')+'</div>';}
     var mos=['food','hotel','relax','nail','leisure','delivery'].map(function(k){return '<img src="assets/img/genre/'+k+'.svg" alt="">';}).join('');
     $('#app').innerHTML='<section class="onb"><div class="vis"><div><p class="eyebrow" style="color:var(--accent)">COUPON COMPASS</p><h1>나에게 맞는 혜택을 <em>발견</em>하고,<br>나의 소비를 <em>이해</em>하다.</h1></div>'+
-      '<div class="mos">'+mos+'</div><p>연구용 체험이에요. 실제 결제 없이 가상 예산 '+won(10000)+' 안에서 혜택을 골라 봐요. 쿠폰 정보는 2012년 일본 Ponpare 공개 데이터이고, 그림은 분야별 대표 그림이에요.</p></div>'+
+      '<div class="mos">'+mos+'</div><p>실제 결제 없이 가상 예산 '+won(10000)+' 안에서 마음에 드는 혜택을 골라 봐요.</p></div>'+
       '<form id="f"><div><h2>몇 가지만 알려 주세요</h2><p class="sub">첫 추천의 출발점이에요. 이후에는 둘러보고 저장한 행동이 함께 반영돼요. 모두 건너뛰어도 돼요.</p></div>'+
       '<fieldset><legend>관심 분야 (여러 개 선택 가능)</legend><div class="opts">'+GENRES.filter(function(g){return g!=='기타';}).map(function(g){return '<label class="opt"><input type="checkbox" name="g" value="'+esc(g)+'"'+(sv.genres.indexOf(g)>=0?' checked':'')+'><span>'+esc(G(g))+'</span></label>';}).join('')+'</div></fieldset>'+
-      '<fieldset><legend>주로 이용하는 지역</legend>'+radios('region',[['any','상관없음']].concat(R.REGIONS.map(function(r){return [r,r];})),sv.region||'any')+'<p class="hint">일본 지역을 비슷한 한국 권역 이름으로 바꿔 보여 드려요.</p></fieldset>'+
+      '<fieldset><legend>주로 이용하는 지역</legend>'+radios('region',[['any','상관없음']].concat(R.REGIONS.map(function(r){return [r,r];})),sv.region||'any')+'</fieldset>'+
       '<fieldset><legend>선호 가격대 (할인가)</legend>'+radios('price',[['any','상관없음'],['low','~'+won(R.P1)],['mid',won(R.P1)+' ~ '+won(R.P2)],['high',won(R.P2)+' ~']],sv.price)+'</fieldset>'+
       '<fieldset><legend>최소 할인율</legend>'+radios('rate',[['any','상관없음'],['30','30%↑'],['50','50%↑'],['60','60%↑']],sv.rate)+'<p class="hint">조건에 안 맞는 혜택을 빼지는 않고, 맞는 혜택을 더 위로 올려요.</p></fieldset>'+
       '<fieldset><legend>가장 중요한 기준</legend>'+radios('priority',[['category','관심 분야'],['price','낮은 가격'],['discount','큰 할인율']],sv.priority)+'<p class="hint">리포트에서 「말한 기준」과 실제 선택을 비교할 때 써요.</p></fieldset>'+
@@ -128,6 +134,25 @@
     St.reset(); cache={}; fullCache={}; resetUI();
     St.set({survey:sv,onboarded:true,view:'home',baseline:null,budget:budget||10000}); /* 기준선은 실제 첫 노출 목록으로 저장(home) */
     render(); window.scrollTo({top:0});
+    var seen=false; try{seen=localStorage.getItem('cc_tut_v1')==='1';}catch(e){}
+    if(!seen) tutorial();
+  }
+  /* ---------- v6.1 이용 방법(설문 직후 한 번, 지갑 바 「이용 방법」으로 다시 보기) ---------- */
+  function tutorial(){
+    var ex={full:50000,pay:25000}, B0=won(BUDGET_());
+    var p1='<div class="tp"><div class="tp-w"><span>나의 가상 예산</span><b>'+B0+'</b></div>'+[0,1,2].map(function(i){return '<div class="tp-row"><i class="c'+i+'"></i><span><em></em><em class="s"></em></span></div>';}).join('')+'<div class="tp-btn">장바구니 확인</div></div>';
+    var p2='<div class="tp"><div class="tp-img"><span class="tp-tap">TAP</span></div><b class="tp-t">음식점 5만원 이용권</b><b class="tp-r">50% 할인</b><div class="tp-why"><b>나에게 추천한 이유</b><em></em><em></em><em class="s"></em></div></div>';
+    var p3='<div class="tp tp3"><span>할인 전 가격</span><b class="g">'+ex.full.toLocaleString()+'원</b><span>구매 가격</span><b class="a">'+ex.pay.toLocaleString()+'원</b><i>↓</i><div class="tp-use"><b>'+ex.full.toLocaleString()+'원</b><span>만큼 이용</span></div></div>';
+    var st=[[p1,'내 예산으로 둘러보기','가상 예산 '+B0+' 안에서 마음에 드는 혜택을 장바구니에 담아요. 남은 예산은 위쪽에서 볼 수 있어요.'],
+      [p2,'궁금한 쿠폰 눌러 보기','쿠폰을 누르면 자세한 내용과 추천 이유가 나와요. 둘러보고 ♡ 저장할수록 추천이 나에게 맞춰 바뀌어요.'],
+      [p3,'쿠폰 이해하기','쿠폰은 할인가로 사서 정가만큼 쓰는 이용권이에요. 5만원 이용권을 25,000원에 사면 그 가게에서 5만원어치를 쓸 수 있어요.']];
+    $('#modal').innerHTML='<div class="tut"><h2 id="mt">이렇게 이용해요</h2><div class="tut-steps">'+st.map(function(x,i){return '<div class="tut-s"><p class="tut-k">STEP 0'+(i+1)+'</p>'+x[0]+'<b>'+x[1]+'</b><p>'+x[2]+'</p></div>';}).join('')+'</div>'+
+      '<p class="tut-end"><b>마음에 드는 혜택을 자유롭게 골라 보세요.</b><br>고른 혜택을 확정하면 나의 소비 성향 리포트를 받아요.</p>'+
+      '<button class="btn primary tut-go" type="button" id="tutgo">혜택 탐색 시작하기</button><p class="tut-note">가상 예산이라 실제 결제는 없어요.</p></div>'+
+      '<button class="btn x" type="button" id="mc" aria-label="닫기">✕</button>';
+    $('#modal').classList.add('is-tut'); $('#ov').hidden=false;
+    function done(){try{localStorage.setItem('cc_tut_v1','1');}catch(e){} $('#modal').classList.remove('is-tut'); $('#ov').hidden=true;}
+    $('#tutgo').onclick=done; $('#mc').onclick=done; $('#tutgo').focus();
   }
 
   /* ---------- 추천 홈 ---------- */
@@ -141,10 +166,9 @@
     if(!s.baseline) St.set({baseline:r.items.map(function(i){return i.coupon_id;})});
     var pcts=pct100(r.items.map(function(i){return i.display_share;}));
     var nb=r.n_behavior, sub=failed?'추천 모델을 불러오지 못해 인기순으로 대신 보여 드려요.':r.mode==='k0_blend'?(s.survey?'설문 응답으로 시작한 추천이에요. 둘러보면 추천이 바뀌어요.':'아직 정보가 없어 인기 혜택과 비슷한 유형으로 시작했어요.'):'최근 둘러본 혜택 '+nb+'건을 반영했어요. 이미 본 혜택은 아래 「최근 본 혜택」에 모았어요.';
-    var notice='<p class="foot" style="margin:-8px 0 0">연구용 체험이에요 · 2012년 6월 18일의 Ponpare 쿠폰 목록을 「지금」으로 놓고 재현했어요. 실제 판매·결제는 없어요.</p>';
     var top='<section style="display:grid;gap:14px"><div class="sh"><div><h2>'+(failed?'지금 인기 있는 혜택':'지금 나에게 추천하는 혜택')+'</h2><p class="sub">'+sub+'</p></div><span class="tag">'+(failed?'인기순 대체 추천':'AI 맞춤 추천')+'</span></div>'+
       (ui.toast?'<div class="toast"><b>●</b>'+esc(ui.toast)+' <span style="opacity:.7">(NEW·▲ 표시)</span></div>':'')+
-      '<div class="pgrid top5">'+r.items.map(function(it,i){return card(it.coupon_id,{surface:'ai_top5',rid:r.request_id,rank:it.rank,pct:failed?undefined:pcts[i],explore:it.is_explore,prev:prev});}).join('')+'</div>'+
+      '<div class="pgrid top5">'+r.items.map(function(it,i){return card(it.coupon_id,{surface:'ai_top5',rid:r.request_id,rank:it.rank,pct:failed?undefined:pcts[i],explore:it.is_explore,prev:prev,hint:i===0&&!S().openedDetail});}).join('')+'</div>'+
       '<p class="foot">* 추천 비중은 보이는 5개 안에서의 상대 점수예요(구매 확률 아님). 「탐색 추천」은 상위 4개 밖에서 골라 보여 주는 칸이에요.</p>'+(failed?'':whyPanel(r))+'</section>';
     ui.toast=null;
     var seen=seenList();
@@ -177,7 +201,7 @@
       '<div class="chips2">'+['all'].concat(GENRES).map(function(g){return '<button type="button" class="chip2" data-genre="'+esc(g)+'" aria-pressed="'+(ui.genre===g)+'">'+(g==='all'?'전체':esc(G(g)))+' <span class="muted" style="font-size:11px">'+(g==='all'?ITEMS.length:cnt(g))+'</span></button>';}).join('')+'</div>'+
       '<div class="pgrid">'+list.slice(0,ui.more).map(function(id){return card(id,{surface:'browse'});}).join('')+'</div>'+
       (list.length>ui.more?'<div style="text-align:center"><button class="btn" type="button" id="more">더 보기 ('+(list.length-ui.more)+')</button></div>':'')+'</section>';
-    $('#app').innerHTML=wallet()+notice+top+more+recent+all+other;
+    $('#app').innerHTML=wallet()+top+more+recent+all+other;
     var cb=$('#cmpbox'); if(cb) cb.addEventListener('toggle',function(){if(ui.methodOpen!==cb.open){ui.methodOpen=cb.open;render(true);}});
     $('#sort').value=ui.sort; $('#sort').onchange=function(){ui.sort=this.value;render(true);};
     var mb=$('#more'); if(mb) mb.onclick=function(){ui.more+=24;render(true);};
@@ -232,7 +256,7 @@
     CB.bind('report',function(){return key;});
     return '<section class="rb-wrap" aria-labelledby="rbh"><div class="rb-head"><h3 id="rbh">나의 취향을 일상에서도 만나보세요</h3><span class="rb-badge">'+esc(T.name)+(P.provisional?' 쪽':'')+'</span></div>'+
       '<p class="lead2">'+esc(CB.data.why[key]||'')+'</p>'+
-      '<div class="bgrid">'+two.map(function(b){return CB.card(b,{tag:'mine'});}).join('')+'</div>'+
+      '<div class="bgrid">'+two.map(function(b){return CB.card(b,{tag:'mine',nobtn:true});}).join('')+'</div>'+
       '<div class="rb-sites"><b>나에게 맞는 혜택 더 알아보기</b>'+CB.sites('report',6)+'</div>'+
       '<div class="rb-soon"><div style="display:grid;gap:4px"><span class="tag-soon">BETA</span><b>세상의 모든 쿠폰</b><p>흩어진 쿠폰을 한곳에 모아, 매일 내 순서로 골라 드릴 예정이에요.</p></div>'+
       '<a class="btn teal" href="coupons.html?type='+key+'">세상의 모든 쿠폰에서 더 보기 →</a></div>'+
@@ -273,7 +297,7 @@
       var traitsP='<div class="panel"><h3>이번 선택에서 관측된 특징</h3>'+P.traits.map(function(t){return '<div class="trait"><b><mark class="hl">'+esc(t[0])+'</mark></b><p>'+esc(t[1])+'</p></div>';}).join('')+(P.bias?'<p class="insight2">'+esc(P.bias)+'</p>':'');
       if(P.provisional){
         hero='<section class="ph-hero"><div class="ph-l"><p class="eyebrow">MY COUPON PERSONALITY · 잠정</p><p class="ph-k">아직 유형을 정하기엔 기록이 부족해요</p><h2>'+(P.why.nb>=2?'지금까지는 「'+esc(T.name)+'」 쪽':'지금까지의 선택 특징')+'</h2>'+
-          '<p class="ph-d">확정 모의구매 '+P.why.nb+'건 · 살펴본 혜택 '+P.why.nExp+'개 기준이에요. 3개 이상 모의구매하면 대표 유형과 해설을 보여 드려요.</p>'+
+          '<p class="ph-d">확정 모의구매 '+P.why.nb+'건 · 살펴본 혜택 '+P.why.nExp+'개 기준이에요. 3개 이상(또는 2개로 예산의 70% 이상) 모의구매하면 대표 유형과 해설을 보여 드려요.</p>'+
           '<div class="ph-tags">'+P.traits.slice(0,3).map(function(t){return '<span>'+esc(t[0])+'</span>';}).join('')+'</div></div><div class="ph-r">'+window.CC_PERSONA.art(P.why.nb>=2?P.key:'balanced',{dark:true,prov:true,cls:'emb'})+'</div></section>'+statRow+axesP+traitsP+'</div>';
       }else{
         hero='<section class="ph-hero"><div class="ph-l"><p class="eyebrow">MY COUPON PERSONALITY</p><p class="ph-k">나의 혜택 소비 유형</p><h2>'+esc(T.name)+'</h2><p class="ph-d">'+esc(T.desc)+'</p><div class="ph-tags">'+T.tag.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>'+
@@ -281,7 +305,6 @@
           '<div class="ph-r">'+window.CC_PERSONA.art(P.key,{dark:true,cls:'emb'})+'</div></section>'+statRow+axesP+traitsP+
           '<div class="gc2"><div><b>이번 선택의 강점</b><p>'+esc(T.good)+'</p></div><div><b>챙겨 보면 좋은 점</b><p>'+esc(T.care)+'</p></div></div></div>';
       }
-      hero+='<div class="panel"><h3>나에게 맞는 혜택 활용 가이드</h3><ul class="guide">'+P.guides.map(function(g){return '<li>'+esc(g)+'</li>';}).join('')+'</ul></div>';
       hero+=realBenefits(P);
     }
     var nextB=BUDGETS.filter(function(b){return b!==BUDGET_();});
@@ -331,18 +354,18 @@
     var c=B[id]; lastCtx=ctx;
     var reason='', fact=''; if(ctx.surface==='ai_top5'){var sh=SHOWN[ctx.rid]&&SHOWN[ctx.rid][id];
       if(sh){reason=sh.reason;fact=sh.fact;}else{try{var r=recs('discover');var it=r.items.filter(function(i){return i.coupon_id===id;})[0];if(it){reason=it.reason;fact=it.fact||'';}}catch(e){}}} /* 저장 직후에도 화면에 보인 카드의 이유 유지 */
-    St.log('view',id,ctxMeta(ctx));
+    St.log('view',id,ctxMeta(ctx)); if(!S().openedDetail) St.set({openedDetail:true});
     var saved=S().saved.indexOf(id)>=0, inC=S().cart.indexOf(id)>=0, over=!inC&&c.disc>left();
     $('#modal').innerHTML='<div class="ph">'+img(c)+'</div><div class="bd"><div class="sub">'+esc(G(c.genre))+' · '+esc(c.capsule)+'</div><h2 id="mt">'+esc(c.title)+'</h2>'+
       '<div class="pc"><div class="pr"><span class="rt" style="font-size:20px">'+c.rate+'%</span><span class="won" style="font-size:20px">'+won(c.disc)+'</span><s>'+won(c.price)+'</s></div></div>'+
+      '<p class="howto">'+esc(useHow(c))+'</p>'+
       (reason?'<div class="reason2"><b>추천 이유</b> · '+esc(reason)+(fact?'<br><b>내 활동과 관련</b> · '+esc(fact):'')+'</div>':'')+
-      '<dl><dt>이용 지역</dt><dd>'+esc(c.region)+'</dd><dt>판매 기간</dt><dd>'+saleText(c)+'</dd><dt>사용 기간</dt><dd>'+useText(c)+'</dd><dt>누적 구매</dt><dd>'+c.pop+'건 (Ponpare 집계)</dd></dl>'+
-      '<p class="hint">원본 데이터에 쿠폰 이름과 사진이 없어서, 이름은 쿠폰 정보로 지었고 그림은 분야별 대표 그림이에요. 금액은 2012년 엔화를 원화로 환산했어요.</p>'+
+      '<dl><dt>이용 지역</dt><dd>'+esc(c.region)+'</dd><dt>판매</dt><dd>'+saleText(c)+'</dd><dt>사용 기간</dt><dd>'+useText(c)+'</dd><dt>구매</dt><dd>'+c.pop+'명 구매</dd></dl>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-mheart="'+id+'">'+(saved?'♥ 관심 해제':'♡ 관심 혜택 저장')+'</button><button class="btn primary" type="button" data-mcart="'+id+'"'+(over?' disabled':'')+'>'+(inC?'장바구니에서 빼기':(over?'예산 초과':'장바구니 담기'))+'</button></div></div>'+
       '<button class="btn x" type="button" id="mc" aria-label="닫기">✕</button>';
     $('#ov').hidden=false; $('#mc').focus();
   }
-  function closeM(){var fb=!!document.querySelector('#modal .fb');$('#ov').hidden=true;if(!fb)render(true);}
+  function closeM(){var fb=!!document.querySelector('#modal .fb'),tut=!!document.querySelector('#modal .tut');if(tut){try{localStorage.setItem('cc_tut_v1','1');}catch(e){}$('#modal').classList.remove('is-tut');$('#ov').hidden=true;return;}$('#ov').hidden=true;if(!fb)render(true);}
   function ctxMeta(ctx){var m={surface:ctx.surface||null};if(ctx.rid){m.request_id=ctx.rid;m.rank=+ctx.rank;}return m;}
   function ctxOf(el){var a=el.closest('[data-id]');return a?{id:a.dataset.id,surface:a.dataset.surface,rid:a.dataset.rid,rank:a.dataset.rank}:null;}
   function toggleSave(id,ctx){var a=S().saved.slice(),i=a.indexOf(id);if(i>=0){a.splice(i,1);St.log('unsave',id,ctxMeta(ctx));}else{a.push(id);St.log('save',id,ctxMeta(ctx));}St.set({saved:a});}
@@ -360,6 +383,7 @@
     if(t.closest('#mc')){closeM();return;}
     var mh=t.closest('[data-mheart]'); if(mh){toggleSave(mh.dataset.mheart,lastCtx||{});paintHeart(mh.dataset.mheart);return;}
     var mcb=t.closest('[data-mcart]'); if(mcb){toggleCart(mcb.dataset.mcart,lastCtx||{});closeM();return;}
+    if(t.closest('[data-tut]')){tutorial();return;}
     var nv=t.closest('[data-nav]'); if(nv){clearTimeout(fbTimer);St.set({view:nv.dataset.nav});render();window.scrollTo({top:0});return;}
     var g=t.closest('[data-genre]'); if(g){ui.genre=g.dataset.genre;ui.more=24;render(true);return;}
     var m=t.closest('[data-method]'); if(m){ui.method=m.dataset.method;render(true);return;}

@@ -20,6 +20,11 @@ const q = s => d.querySelector(s), click = el => el.dispatchEvent(new w.MouseEve
 d.querySelector('input[name=g][value="음식"]').checked = true;
 d.querySelector('input[name=region][value="수도권"]').checked = true;
 q('#f').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
+// v6.1: 설문 직후 이용 방법 3단계 → 닫으면 다시 안 뜸 · 쿠폰 이름에 #번호 없음 · 첫 카드 안내
+assert.ok(!q('#ov').hidden && d.querySelectorAll('#modal .tut-s').length === 3, '설문 직후 이용 방법 3단계');
+click(q('#tutgo')); assert.ok(q('#ov').hidden && w.localStorage.getItem('cc_tut_v1') === '1', '이용 방법 닫으면 기록');
+assert.ok([...d.querySelectorAll('.pc h3')].every(h => !/#\d/.test(h.textContent) && /(이용권|상당)$/.test(h.textContent)), '쿠폰 이름: 지역·업종·정가 이용권');
+assert.ok(q('.pgrid.top5 .pc .taphint') && q('.pgrid.top5 .pc .seewhy'), '첫 추천 카드에 「눌러서 추천 이유 보기」');
 const top = () => [...d.querySelectorAll('.pgrid.top5 .pc')];
 assert.equal(top().length, 5, 'Top-5 카드 5개');
 const pcts = [...d.querySelectorAll('.pgrid.top5 .share span:first-child')].map(e => +e.textContent.match(/\d+/)[0]);
@@ -49,9 +54,10 @@ assert.ok(d.querySelector('.trait mark.hl'), '특징 문장 형광펜');
 // 유형 규칙 단위 확인: 같은 장르 3건 확정 → 취향 확고형
 const P = w.buildReport(Object.assign({}, S(), {confirmedIds: w.CATALOG.items.filter(c => c.genre === '음식').slice(0, 3).map(c => c.id), saved: [], events: [], exposures: []})).persona;
 assert.equal(P.key, 'focus', '같은 장르 3건 → 취향 확고형');
+assert.equal(P.ruleVersion, 'persona-v4.3', '유형 규칙 v4.3');
 const food = w.CATALOG.items.filter(c => c.genre === '음식'), other = w.CATALOG.items.filter(c => c.genre === '택배·배송');
 const P2 = w.buildReport(Object.assign({}, S(), {survey: null, confirmedIds: [food[0].id, food[1].id, other[0].id], saved: [], events: [], exposures: []})).persona;
-assert.equal(P2.key, 'focus', '3건 중 2건 같은 장르(2/3) → 취향 확고형');
+assert.ok(P2.key !== 'focus' && P2.secondary.includes('한 분야 집중'), 'v4.3: 2/3을 겨우 넘긴 취향 확고형은 대표가 아니라 보조 특징');
 assert.equal(P2.axes[2].l, '한 분야 집중', '설문 생략 시 셋째 축은 선택 분야 다양성');
 assert.equal(P2.axes[0].l, '낮은 할인율', '축 명칭은 관측값 기준');
 const one = w.buildReport(Object.assign({}, S(), {confirmedIds: [food[0].id]})).persona;
@@ -107,4 +113,5 @@ F.d.querySelector('#skip').dispatchEvent(new F.w.MouseEvent('click', {bubbles: t
 assert.equal(F.d.querySelectorAll('.pgrid.top5 .pc').length, 5, '모델 실패 시에도 5개');
 assert.equal(F.w.CCState.get().exposures[0].method_key, 'fallback_popular', '대체 추천으로 기록');
 assert.equal(F.d.querySelector('.sh .tag').textContent, '인기순 대체 추천', '대체 추천일 때 모델명 대신 대체 표시');
+{ const m = (q("#app").textContent + q("footer").textContent).match(/[\s\S]{0,60}Ponpare[\s\S]{0,40}/); assert.ok(!m, '체험 화면에 데이터 출처 문구 없음: ' + (m && m[0])); }
 console.log('flow ok · exposures', S().exposures.length, '· linked events', linked.length, '· v6 report persona', V6);

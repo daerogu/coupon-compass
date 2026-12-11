@@ -22,7 +22,7 @@
     out.spent=bought.reduce(function(s,c){return s+c.disc;},0);
     out.discount_benefit=bought.reduce(function(s,c){return s+(c.price-c.disc);},0); /* v4.4: 정가 대비 할인 혜택(정가−할인가 합). 원래 살 생각이 없던 상품이면 절약이 아니므로 「아낀 금액」이라 부르지 않음 */
     var uniqExp={}; explored.forEach(function(c){uniqExp[c.id]=1;}); ev.forEach(function(e){if(e.event_type==='simulated_select'&&B[e.coupon_id])uniqExp[e.coupon_id]=1;}); bought.forEach(function(c){uniqExp[c.id]=1;}); out.nExpUnique=Object.keys(uniqExp).length; /* v4.2.4: 살펴본 혜택 수 = 조회·저장·장바구니·모의구매한 고유 쿠폰 수 */
-    out.enough=bought.length>=3; /* v4.2.4: 대표 유형은 확정 모의구매 3건 이상이면 표시(살펴본 수 조건 삭제) */
+    out.enough=bought.length>=3||(bought.length>=2&&out.spent>=0.7*out.budget); /* v4.3: 확정 3건 이상, 또는 2건 이상이면서 예산 70% 이상 사용(비싼 혜택은 예산상 3건을 고르기 어려움) */
     out.price={avgBuy:Math.round(avg(bought.map(function(c){return c.disc;}))),avgExp:Math.round(avg(explored.map(function(c){return c.disc;})))};
     out.price.pct=bought.length?pct(PRICES,out.price.avgBuy):null;
     out.rate={avgBuy:Math.round(avg(bought.map(function(c){return c.rate;}))),avgExp:Math.round(avg(explored.map(function(c){return c.rate;})))};
@@ -65,9 +65,10 @@
      4개 축(관측값의 카탈로그 백분위·비율)과 8개 유형. 이번 세션의 설문·노출·조회·저장·확정 모의구매에서만 계산한다.
      · 대표 유형: 조건을 만족한 유형 중 기준을 가장 크게 넘은(가장 뚜렷한) 것. 동률이면 아래 목록 순서.
      · 보조 특징: 대표 유형 외에 조건을 만족한 나머지 유형의 특징 태그.
-     · 확정 모의구매 3건·고유 탐색 쿠폰 5개 미만이면 유형 해설 없이 관측된 특징만 보여 준다.
+     · 확정 모의구매가 3건 미만이면(2건이면서 예산 70% 이상 사용한 경우는 제외) 「잠정」으로 관측된 특징만 보여 준다.
+     · v4.3: 알뜰한 혜택 탐험가는 2개 분야 이상. 조건을 겨우 넘긴 정도(뚜렷함 0.1 미만)뿐이면 균형 잡힌 소비자.
      심리검사가 아니라 이번 체험에서 관측된 선택 패턴이다. */
-  var RULE_VERSION='persona-v4.2.4';
+  var RULE_VERSION='persona-v4.3';
   var EXPERIENCE={'호텔·료칸':1,'음식':1,'레저':1,'레슨':1,'릴랙세이션':1,'에스테':1};
   var TYPES=window.CC_PERSONA.TYPES; /* 유형 정의는 persona.js 한 곳에서 관리 */
   var ORDER=['focus','discover','hunter','premium','smart','careful','planner'];
@@ -95,14 +96,15 @@
     var hit={
       focus:nb>=3&&conc>=2/3-1e-9?(conc-2/3)/(1/3)+0.001:-1,
       discover:outside!=null&&outside>=0.5?(outside-0.5)/0.5+0.001:-1,
-      hunter:ratePct>=67&&nG>=3?(ratePct-67)/33+0.001:-1,
+      hunter:ratePct>=67&&nG>=2?(ratePct-67)/33+0.001:-1,
       premium:pricePct>=67&&expShare>=0.5?(pricePct-67)/33+0.001:-1,
       smart:pricePct<=33&&use<=0.6?(33-pricePct)/33+0.001:-1,
       careful:ratio>=4?Math.min(1,(ratio-4)/4)+0.001:-1,
       planner:use>=0.7&&fromSaved>=0.5?(fromSaved-0.5)/0.5+0.001:-1
     };
     var met=ORDER.filter(function(k){return hit[k]>=0;});
-    var key=met.length?met.slice().sort(function(a,c){return (hit[c]-hit[a])||(ORDER.indexOf(a)-ORDER.indexOf(c));})[0]:'balanced';
+    var strong=met.filter(function(k){return hit[k]>=0.1;}); /* v4.3: 겨우 넘긴 조건만 있으면 대표 유형으로 삼지 않는다 */
+    var key=strong.length?strong.slice().sort(function(a,c){return (hit[c]-hit[a])||(ORDER.indexOf(a)-ORDER.indexOf(c));})[0]:'balanced';
     var secondary=met.filter(function(k){return k!==key;}).map(function(k){return TYPES[k].trait;});
     var traits=[];
     if(ratePct>=67) traits.push(['높은 할인율 혜택을 골랐어요','선택한 혜택의 평균 할인율은 '+o.rate.avgBuy+'%로, 체험 혜택의 '+ratePct+'%보다 높거나 같아요.']);
