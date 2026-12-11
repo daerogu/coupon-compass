@@ -23,8 +23,14 @@ from scorer import Engine
 
 HERE = os.path.dirname(__file__)
 ENGINE = Engine(os.path.join(HERE, 'model_web.json'))
-SUPABASE_URL = os.getenv('SUPABASE_URL', '').rstrip('/')
-SUPABASE_KEY = os.getenv('SUPABASE_SERVICE_ROLE_KEY', '')
+SUPABASE_URL = os.getenv('SUPABASE_URL', '').strip().rstrip('/').removesuffix('/rest/v1').rstrip('/')   # 끝에 /rest/v1이 붙어 있어도 프로젝트 주소만 쓴다
+SUPABASE_KEY = os.getenv('SUPABASE_SERVICE_ROLE_KEY', '').strip()
+
+def _sb_headers(prefer: str) -> dict:
+    """새 키(sb_secret_…)는 JWT가 아니라 apikey 헤더로만 보낸다. 예전 service_role 키(JWT)는 Authorization에도 같은 값을 넣는다."""
+    h = {'apikey': SUPABASE_KEY, 'Prefer': prefer}
+    if not SUPABASE_KEY.startswith('sb_'): h['Authorization'] = f'Bearer {SUPABASE_KEY}'
+    return h
 SIM_API_KEY = os.getenv('SIM_API_KEY', '')
 HUMAN_LOGS = os.getenv('HUMAN_LOGS', '').lower() in ('1', 'true', 'yes')
 HUMAN_RATE = int(os.getenv('HUMAN_RATE_PER_MIN', '60'))   # v6.0: 같은 IP에서 1분에 받는 /human/batch 요청 수(메모리 기준, 서버 1대 가정)
@@ -117,7 +123,7 @@ async def _write(table: str, rows: List[dict], on_conflict: str, merge: bool) ->
     pref = ('resolution=merge-duplicates' if merge else 'resolution=ignore-duplicates') + ',return=minimal'
     async with httpx.AsyncClient(timeout=15) as c:
         r = await c.post(f'{SUPABASE_URL}/rest/v1/{table}?on_conflict={on_conflict}', json=rows,
-                         headers={'apikey': SUPABASE_KEY, 'Authorization': f'Bearer {SUPABASE_KEY}', 'Prefer': pref})
+                         headers=_sb_headers(pref))
     if r.status_code >= 300:
         raise HTTPException(502 if r.status_code >= 500 else 422, f'{table}: {r.text[:300]}')
     return len(rows)
@@ -126,7 +132,7 @@ async def _patch(table: str, match: str, row: dict) -> int:
     if not (SUPABASE_URL and SUPABASE_KEY): return 0
     async with httpx.AsyncClient(timeout=15) as c:
         r = await c.patch(f'{SUPABASE_URL}/rest/v1/{table}?{match}', json=row,
-                          headers={'apikey': SUPABASE_KEY, 'Authorization': f'Bearer {SUPABASE_KEY}', 'Prefer': 'return=minimal'})
+                          headers=_sb_headers('return=minimal'))
     if r.status_code >= 300: raise HTTPException(422, f'{table}: {r.text[:300]}')
     return 1
 

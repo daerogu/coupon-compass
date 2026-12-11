@@ -56,8 +56,8 @@
 2. 환경변수를 입력한다.
    | 키 | 값 |
    |---|---|
-   | `SUPABASE_URL` | 2-4의 Project URL |
-   | `SUPABASE_SERVICE_ROLE_KEY` | 2-4의 service_role 키 |
+   | `SUPABASE_URL` | 2-4의 Project URL (`https://xxxx.supabase.co`. 끝에 `/rest/v1`이 붙어도 API가 잘라 냄) |
+   | `SUPABASE_SERVICE_ROLE_KEY` | 2-4의 Secret key(`sb_secret_…`) 또는 예전 service_role 키. 새 키는 `apikey` 헤더로만 보낸다 |
    | `SIM_API_KEY` | 직접 만든 긴 임의 문자열(예: `openssl rand -hex 24`). 시뮬레이터 실행에도 쓰므로 메모해 둔다 |
    | `HUMAN_LOGS` | `true` (실사용자 익명 기록을 받음. 끄려면 비우거나 `false`) |
    | `HUMAN_RATE_PER_MIN` | (선택) 같은 IP에서 1분에 받는 기록 요청 수. 기본 `60` |

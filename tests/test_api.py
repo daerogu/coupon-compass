@@ -113,3 +113,17 @@ def test_human_batch_rate_limited_per_ip(monkeypatch):
     assert codes[-1] == 429 and codes[0] != 429
     assert c.post('/human/batch', json=HB(), headers={'x-forwarded-for': '198.51.100.7'}).status_code != 429   # 다른 IP는 영향 없음
     main._hits.clear()
+
+def test_supabase_url_and_headers(monkeypatch):
+    import importlib, main
+    monkeypatch.setenv('SUPABASE_URL', 'https://abc.supabase.co/rest/v1/')
+    monkeypatch.setenv('SUPABASE_SERVICE_ROLE_KEY', 'sb_secret_x')
+    m = importlib.reload(main)
+    assert m.SUPABASE_URL == 'https://abc.supabase.co'
+    h = m._sb_headers('return=minimal')
+    assert h['apikey'] == 'sb_secret_x' and 'Authorization' not in h          # 새 키는 apikey 헤더만
+    monkeypatch.setenv('SUPABASE_SERVICE_ROLE_KEY', 'eyJhbGciOi.legacy.jwt')
+    m = importlib.reload(main)
+    assert m._sb_headers('x')['Authorization'] == 'Bearer eyJhbGciOi.legacy.jwt'   # 예전 JWT 키는 두 헤더 모두
+    monkeypatch.delenv('SUPABASE_URL'); monkeypatch.delenv('SUPABASE_SERVICE_ROLE_KEY')
+    importlib.reload(main)
