@@ -9,7 +9,8 @@ function boot(breakEngine) {
   let html = fs.readFileSync(path.join(root, 'experience.html'), 'utf8');
   if (breakEngine) html = html.replace('<script src="assets/js/shop.js"></script>', '<script>window.CCEngine.prototype.recommend=function(){throw new Error("model load failed")}</script><script src="assets/js/shop.js"></script>');
   html = html
-    .replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>').replace(/<link[^>]+>/g, '');
+    // 테스트는 실제 API로 보내지 않도록 config.js 대신 apiUrl을 비운 설정을 쓴다
+    .replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>' + (src === 'config.js' ? "window.CC_CONFIG={apiUrl:'',collectHumanLogs:true};" : fs.readFileSync(path.join(root, src), 'utf8')) + '</script>').replace(/<link[^>]+>/g, '');
   const dom = new JSDOM(html, {runScripts: 'dangerously', virtualConsole: vc, url: 'https://example.test/experience.html', pretendToBeVisual: true});
   const w = dom.window; w.scrollTo = () => {};
   return {w, d: w.document, errs};
