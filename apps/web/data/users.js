@@ -1,4 +1,4 @@
-/* 실험실 「가상·실제 사용자」 탭 데이터 (v6.3, 2026-12-13)
+/* 실험실 「사용자 테스트」 탭 데이터 (v6.2, 2026-12-13)
    · human: 배포 사이트(coupon-compass-kaist.vercel.app) 실사용자 중 2026-12-13 00:00(KST) 이후 리포트까지 마친 20명. Supabase actor_type='human'.
    · persona: sim/personas.mjs --n 100 --seed 20261213 (설계 30명 원형 + 성향을 조금씩 흔든 변형 70명). DB sim_run_id persona-100-s20261213.
    · random:  sim/run.mjs --kind main --n 100 --seed 20261213. DB sim_run_id main-100-s20261213.
@@ -17,5 +17,9 @@ window.CC_USERS = {
       slot: { explore: { cards: 765, buy: 0.014 }, fixed: { cards: 3060, buy: 0.012 } } }
   ],
   expect: { hit: 7, hit_secondary: 25, n: 57 },
+  /* 온라인 추천 성능(sim/replay_human.mjs): 확정한 쿠폰을 정답으로, 확정 직전까지의 기록으로 225개 순위를 다시 매김 */
+  online: { purchases: 90, from_ai: 52, sessions_ai: 18, sessions: 20,
+    browse: { n: 16, ai: 0.688, pop: 0.25, rand: 0.052 },        /* 직접 둘러보다 산 쿠폰만 정답(주 지표) */
+    survey: { n: 20, ai: 0.95, ai_old: 0.75, pop: 0.65, rand: 0.096 } },  /* 설문만으로 매긴 첫 추천(ai_old = 수정 전 결합) */
   feedback: { n: 4, mean: 4.5 }
 };

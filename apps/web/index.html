@@ -34,9 +34,9 @@
         <p class="hero-sub"><a href="project.html">연구 과정과 결과 자세히 보기 →</a></p>
       </div>
       <div class="reel" id="reel">
-        <div class="reel-in">
-          <div class="mosaic"><img src="assets/img/genre/hotel.svg" alt=""><img src="assets/img/genre/food.svg" alt=""><img src="assets/img/genre/relax.svg" alt=""><img src="assets/img/genre/leisure.svg" alt=""></div>
-          <div class="reel-cap"><span class="play" aria-hidden="true">▶</span><div><b>Showreel · 2분 30초</b><span>최종 화면과 실험 결과를 확정한 뒤 공개해요</span></div></div>
+        <div class="reel-in v">
+          <video id="rv" src="assets/video/showreel.mp4" poster="assets/video/showreel.jpg" muted playsinline preload="metadata" controls aria-label="Coupon Compass 소개 영상(1분 13초)"></video>
+          <button type="button" class="reel-again" id="ra" hidden>▶ 다시 보기</button>
         </div>
       </div>
     </div>
@@ -93,6 +93,15 @@
 <script src="config.js"></script>
 <script src="data/results.js"></script>
 <script src="data/benefits.js"></script>
+<script>
+/* 쇼릴: 소리 없이 자동 재생(동작 줄이기 설정이면 자동 재생 안 함), 끝나면 「다시 보기」 */
+(function(){var v=document.getElementById('rv'),b=document.getElementById('ra');if(!v)return;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce){var p=v.play();if(p&&p.catch)p.catch(function(){});}
+  v.addEventListener('ended',function(){b.hidden=false;});
+  v.addEventListener('play',function(){b.hidden=true;});
+  b.addEventListener('click',function(){v.currentTime=0;v.play();});})();
+</script>
 <script src="assets/js/events.js"></script>
 <script src="assets/js/persona.js"></script>
 <script src="assets/js/benefits.js"></script>

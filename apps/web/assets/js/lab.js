@@ -263,9 +263,9 @@
   }});
 
   /* ===== 8 Engineering ===== */
-  /* v6.3 가상·실제 사용자: 실사용자 20명과 가상 사용자 200명(설계 페르소나 100·무작위 100)을 같은 기준으로 비교 */
+  /* v6.2 사용자 테스트: 실사용자 20명과 가상 사용자 200명(설계 페르소나 100·무작위 100)을 같은 기준으로 비교 */
   var U=window.CC_USERS;
-  if(U) panes.push({id:'users',t:'가상·실제 사용자',h:'가상 사용자는 실제 사람처럼 움직였나',p:'배포한 사이트를 실제로 써 본 20명과, 같은 추천·리포트 엔진으로 돌린 가상 사용자 200명을 나란히 놓았습니다. 가상 사용자는 설계 페르소나 100명과 무작위 100명입니다.',html:function(){
+  if(U) panes.push({id:'users',t:'사용자 테스트',h:'가상 사용자는 실제 사람처럼 움직였나',p:'배포한 사이트를 실제로 써 본 20명과, 같은 추천·리포트 엔진으로 돌린 가상 사용자 200명을 나란히 놓았습니다. 가상 사용자는 설계 페르소나 100명과 무작위 100명입니다.',html:function(){
     var G=U.groups, H=G[0], TN={focus:'취향 확고형',hunter:'알뜰한 혜택 탐험가',smart:'스마트 실속 소비자',planner:'계획적인 혜택 전략가',discover:'새로운 취향 발견자',premium:'프리미엄 경험 추구자',careful:'신중한 혜택 탐색가',balanced:'균형 잡힌 소비자',prov:'잠정(판정 보류)'};
     var TC={focus:'#E8A317',discover:'#2E9E8F',hunter:'#D93A3A',premium:'#7A5AF8',smart:'#3E8FC6',careful:'#5A6679',planner:'#4A6FA5',balanced:'#8A9A5B',prov:'#CBD5E1'};
     var ORD=['focus','hunter','smart','planner','discover','premium','careful','balanced','prov'];
@@ -281,6 +281,10 @@
       '<div><b>100명</b><span>설계 페르소나. 직접 만든 30명을 원형으로, 성향만 조금씩 바꾼 변형 70명</span></div>'+
       '<div><b>100명</b><span>무작위 가상 사용자. 성향을 무작위로 뽑은 본 실험과 같은 방식</span></div>'+
       '<div><b>같은 엔진</b><span>세 집단 모두 웹과 같은 추천·소비 성향 규칙(persona-v4.3.1)</span></div></div></section>'+
+    (U.online?'<section class="exp"><h3>추천은 실제 선택을 맞혔나</h3>'+qa('실사용자가 고른 쿠폰이 AI 추천 상위 5개 안에 있었나','오프라인 평가처럼, 각 사람이 확정한 쿠폰을 정답으로 두고 확정 직전까지의 기록으로 225개 쿠폰 순위를 다시 매겼습니다. 인기순·무작위와 같은 조건으로 비교했습니다.','사람은 AI 추천을 보고 고르기 때문에 AI 쪽에 유리할 수 있습니다. 그래서 AI 추천 칸이 아니라 직접 둘러보다 산 쿠폰만 정답으로 둔 결과를 주 지표로 봅니다.')+
+      '<div class="kpi"><div><b>'+(U.online.browse.ai).toFixed(2)+'</b><span>직접 둘러보다 산 쿠폰 기준 HR@5 (AI 추천, '+U.online.browse.n+'명)</span></div><div><b>'+(U.online.browse.pop).toFixed(2)+'</b><span>같은 기준 인기순</span></div><div><b>'+Math.round(100*U.online.from_ai/U.online.purchases)+'%</b><span>산 쿠폰 '+U.online.purchases+'개 중 AI 추천 5칸에서 고른 비율</span></div><div><b>'+U.online.sessions_ai+'/'+U.online.sessions+'</b><span>추천 5칸에서 하나 이상 산 사람</span></div></div>'+
+      tbl(['정답 기준','AI 추천','인기순','무작위'],[['직접 둘러보다 산 쿠폰 ('+U.online.browse.n+'명)',U.online.browse.ai.toFixed(2),U.online.browse.pop.toFixed(2),U.online.browse.rand.toFixed(2)],['설문만으로 매긴 첫 추천 ('+U.online.survey.n+'명)',U.online.survey.ai.toFixed(2)+' (수정 전 '+U.online.survey.ai_old.toFixed(2)+')',U.online.survey.pop.toFixed(2),U.online.survey.rand.toFixed(2)]],{num:[1,2,3]})+
+      '<p class="ci">HR@5는 확정한 쿠폰 중 하나라도 상위 5개 안에 있으면 맞힌 것으로 셉니다. 오프라인 HR@5(0.415)와 수준을 직접 비교할 수는 없습니다. 웹에서는 한 사람이 평균 4.5개를 골라 정답이 많고, 설문과 직전 행동이 함께 들어가며, 사람이 추천을 보고 고르기 때문입니다. 20명 기록이라 방향을 보는 기술통계입니다.</p></section>':'')+
     '<section class="exp"><h3>어떻게 움직였나</h3>'+qa('가상 사용자가 사람의 행동을 얼마나 닮았나','세 집단의 체험 기록을 같은 정의로 셌습니다. 사람과 가상 사용자 모두 DB에 같은 형식으로 쌓였습니다.','차이가 크면 시뮬레이션 결과를 사람에게 그대로 옮기면 안 된다는 뜻입니다.')+
       tbl(['지표','실사용자','페르소나','무작위'],rows.map(function(r){return [r[0]].concat(G.map(function(g){return r[1](g);}));}),{num:[1,2,3],cls:'tbl-users'})+
       '<p class="ci">사람은 상세를 거의 열지 않고 추천 피드에서 바로 담았습니다(1인 1.3회). 대신 더 많이 고르고(4.5개) 예산도 더 썼습니다(81%). 가상 사용자는 상세를 6~9번 열어 보고 3개 안팎만 골랐습니다. 사람은 많이 고른 덕분에 20명 모두 유형이 확정됐고, 가상 사용자는 20~27%가 잠정으로 남았습니다.</p></section>'+
