@@ -92,7 +92,7 @@
     var data=' data-id="'+id+'" data-surface="'+esc(ctx.surface||'')+'"'+(ctx.rid?' data-rid="'+ctx.rid+'" data-rank="'+ctx.rank+'"':'');
     var lab=ctx.surface==='ai_top5'?(ctx.explore?'<span class="ex">탐색 추천</span>':'AI 맞춤 추천'):'';
     return '<article class="pc'+(ctx.mini?' mini':'')+'"'+data+' data-open="1">'+
-      '<div class="ph">'+img(c,ctx.surface||'')+(ctx.rank&&ctx.surface==='ai_top5'?'<span class="rk">'+ctx.rank+'</span>':'')+(ctx.hint?'<span class="taphint">눌러서 추천 이유 보기</span>':'')+mv(id,ctx.rank,ctx.prev)+
+      '<div class="ph">'+img(c,ctx.surface||'')+(ctx.rank&&ctx.surface==='ai_top5'?'<span class="rk">'+ctx.rank+'</span>':'')+(ctx.hint?'<span class="taphint">눌러서 추천 이유 보기</span>':'')+(ctx.seen?'<span class="seenb">본 혜택</span>':mv(id,ctx.rank,ctx.prev))+
       '<button class="heart" type="button" data-heart="1" aria-pressed="'+saved+'" aria-label="관심 혜택 '+(saved?'해제':'저장')+'">'+(saved?'♥':'♡')+'</button>'+leftChip(c)+'</div>'+
       '<div class="cat">'+esc(G(c.genre))+(lab?' · '+lab:'')+'</div>'+
       '<h3>'+esc(c.title)+'</h3>'+
@@ -130,7 +130,7 @@
       start({genres:Array.from(f.querySelectorAll('input[name=g]:checked')).map(function(x){return x.value;}),price:val('price'),rate:val('rate'),region:val('region'),priority:val('priority')},S().nextBudget||10000);};
     $('#skip').onclick=function(){start(null,S().nextBudget||10000);};
   }
-  function resetUI(){ui={genre:'all',sort:'rec',more:24,method:'popular',toast:null,methodOpen:false};}
+  function resetUI(){ui={genre:'all',sort:'rec',more:24,method:'popular',toast:null,methodOpen:false,hold:null};}
   function start(sv,budget){
     St.reset(); cache={}; fullCache={}; resetUI();
     St.set({survey:sv,onboarded:true,view:'home',baseline:null,budget:budget||10000}); /* 기준선은 실제 첫 노출 목록으로 저장(home) */
@@ -173,17 +173,24 @@
   /* ---------- 추천 홈 ---------- */
   var ui={genre:'all',sort:'rec',more:24,method:'popular',toast:null};
   function home(){
-    var r, failed=false;
-    try{r=recs('discover');}catch(err){failed=true;r=recs('popular');r.mode='fallback_popular';} /* 모델 계산 실패 시 인기 기반 대체 */
-    var ex=ensureExposure(failed?'fallback_popular':'discover',r), prev=ex.prev, s=S();
+    /* v6.1: 추천 5칸은 사용자가 「새 추천 보기」를 누르거나 다른 탭에 다녀올 때만 바꾼다(쿠폰을 눌러 본 직후 카드가 사라지지 않게).
+       그사이 둘러본 내용은 기록되고, 새로 계산할 추천이 생기면 위쪽 띠로 알린다. 노출 기록은 실제로 보인 목록 기준 그대로 */
+    var r, failed=false, ex, pending=false;
+    if(ui.hold){r=ui.hold.r;failed=ui.hold.failed;ex={changed:false,prev:ui.hold.prev};pending=ui.hold.bk!==behaviorKey();}
+    else{
+      try{r=recs('discover');}catch(err){failed=true;r=recs('popular');r.mode='fallback_popular';} /* 모델 계산 실패 시 인기 기반 대체 */
+      ex=ensureExposure(failed?'fallback_popular':'discover',r); ui.hold={r:r,failed:failed,prev:ex.prev,bk:behaviorKey()};
+    }
+    var prev=ex.prev, s=S(), seenNow=seenList();
     SHOWN[r.request_id]={}; r.items.forEach(function(it){SHOWN[r.request_id][it.coupon_id]={reason:it.reason||'',fact:it.fact||''};}); /* v4.5.2: 화면에 보인 추천과 그 이유를 같은 요청 단위로 보존 */
     if(ex.changed) ui.toast='방금 본 혜택을 반영해 추천을 다시 계산했어요';
     if(!s.baseline) St.set({baseline:r.items.map(function(i){return i.coupon_id;})});
     var pcts=pct100(r.items.map(function(i){return i.display_share;}));
-    var nb=r.n_behavior, sub=failed?'추천 모델을 불러오지 못해 인기순으로 대신 보여 드려요.':r.mode==='k0_blend'?(s.survey?'설문 응답으로 시작한 추천이에요. 둘러보면 추천이 바뀌어요.':'아직 정보가 없어 인기 혜택과 비슷한 유형으로 시작했어요.'):'최근 둘러본 혜택 '+nb+'건을 반영했어요. 이미 본 혜택은 아래 「최근 본 혜택」에 모았어요.';
+    var nb=r.n_behavior, sub=failed?'추천 모델을 불러오지 못해 인기순으로 대신 보여 드려요.':r.mode==='k0_blend'?(s.survey?'설문 응답으로 시작한 추천이에요. 둘러본 뒤 「새 추천 보기」를 누르면 나에게 맞춰 바뀌어요.':'아직 정보가 없어 인기 혜택과 비슷한 유형으로 시작했어요.'):'최근 둘러본 혜택 '+nb+'건을 반영했어요. 이미 본 혜택은 아래 「최근 본 혜택」에 모았어요.';
     var top='<section style="display:grid;gap:14px"><div class="sh"><div><h2>'+(failed?'지금 인기 있는 혜택':'지금 나에게 추천하는 혜택')+'</h2><p class="sub">'+sub+'</p></div><span class="tag">'+(failed?'인기순 대체 추천':'AI 맞춤 추천')+'</span></div>'+
       (ui.toast?'<div class="toast"><b>●</b>'+esc(ui.toast)+' <span style="opacity:.7">(NEW·▲ 표시)</span></div>':'')+
-      '<div class="pgrid top5">'+r.items.map(function(it,i){return card(it.coupon_id,{surface:'ai_top5',rid:r.request_id,rank:it.rank,pct:failed?undefined:pcts[i],explore:it.is_explore,prev:prev,hint:i===0&&!S().openedDetail});}).join('')+'</div>'+
+      (pending&&!failed?'<div class="refresh"><span><b>둘러본 내용을 반영한 새 추천이 준비됐어요</b><br><span class="muted">지금 보이는 추천은 그대로 두었어요.</span></span><button class="btn" type="button" data-refresh="1">새 추천 보기</button></div>':'')+
+      '<div class="pgrid top5">'+r.items.map(function(it,i){return card(it.coupon_id,{surface:'ai_top5',rid:r.request_id,rank:it.rank,pct:failed?undefined:pcts[i],explore:it.is_explore,prev:prev,hint:i===0&&!S().openedDetail,seen:seenNow.indexOf(it.coupon_id)>=0});}).join('')+'</div>'+
       '<p class="foot">* 추천 비중은 보이는 5개 안에서의 상대 점수예요(구매 확률 아님). 「탐색 추천」은 상위 4개 밖에서 골라 보여 주는 칸이에요.</p>'+(failed?'':whyPanel(r))+'</section>';
     ui.toast=null;
     var seen=seenList();
@@ -399,7 +406,8 @@
     var mh=t.closest('[data-mheart]'); if(mh){toggleSave(mh.dataset.mheart,lastCtx||{});paintHeart(mh.dataset.mheart);return;}
     var mcb=t.closest('[data-mcart]'); if(mcb){toggleCart(mcb.dataset.mcart,lastCtx||{});closeM();return;}
     if(t.closest('[data-tut]')){tutorial();return;}
-    var nv=t.closest('[data-nav]'); if(nv){clearTimeout(fbTimer);St.set({view:nv.dataset.nav});render();window.scrollTo({top:0});return;}
+    if(t.closest('[data-refresh]')){ui.hold=null;render(true);return;}
+    var nv=t.closest('[data-nav]'); if(nv){clearTimeout(fbTimer);ui.hold=null;St.set({view:nv.dataset.nav});render();window.scrollTo({top:0});return;}
     var g=t.closest('[data-genre]'); if(g){ui.genre=g.dataset.genre;ui.more=24;render(true);return;}
     var m=t.closest('[data-method]'); if(m){ui.method=m.dataset.method;render(true);return;}
     var uc=t.closest('[data-uncart]'); if(uc){toggleCart(uc.dataset.uncart,{surface:'cart'});render(true);return;}

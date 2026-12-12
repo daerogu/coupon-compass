@@ -252,3 +252,8 @@ details.why.sub2 summary{font-weight:600;font-size:13px;color:var(--muted)}
   .tut .ph-cell{scroll-snap-align:center}}
 .tdet .pr{display:flex;gap:6px;align-items:baseline}.tdet .pr .rt{color:var(--sale);font-weight:700}.tdet .pr .won{font-weight:700}.tdet .pr s{font-size:11.5px;color:var(--muted)}
 @media(max-width:760px){.tut-h{padding-right:52px;justify-content:flex-start;width:100%}.tut .phone{--u:9px}}
+/* v6.1 새 추천 보기 띠 · 본 혜택 표시 */
+.refresh{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--real-soft);border:1px solid color-mix(in srgb,var(--real) 35%,transparent);border-radius:12px;padding:10px 14px;font-size:14px}
+.refresh .muted{font-size:12.5px}
+.refresh .btn{background:#12756B;border-color:#12756B;color:#fff;font-weight:700}
+.pc .seenb{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;background:rgba(19,34,59,.82);color:#fff;border-radius:99px;padding:2px 8px}

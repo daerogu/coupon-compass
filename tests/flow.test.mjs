@@ -34,6 +34,12 @@ assert.deepEqual(S().baseline, S().exposures[0].coupon_ids, '기준선 = 첫 노
 click(q('[data-genre="음식"]')); assert.equal(S().exposures.length, 1, '목록이 같으면 노출 재기록 없음');
 // 조회: 이유 보존 + request_id 연결
 click(top()[2].querySelector('h3')); assert.ok(q('.reason2'), '상세 모달에 추천 이유 표시'); click(q('#mc'));
+{ // v6.1: 눌러 본 직후에도 추천 5칸은 그대로, 「본 혜택」 표시 + 「새 추천 보기」 띠. 누르면 새로 계산·노출 기록
+  const ids0 = S().exposures[0].coupon_ids, now = top().map(c => c.dataset.id);
+  assert.equal(JSON.stringify(now), JSON.stringify(ids0), '눌러 본 뒤에도 추천 5칸 유지'); assert.ok(top()[2].querySelector('.seenb'), '본 혜택 표시');
+  assert.ok(q('[data-refresh]'), '새 추천 보기 띠'); assert.equal(S().exposures.length, 1, '새 추천 보기 전에는 노출 재기록 없음');
+  click(q('[data-refresh]')); assert.ok(!top().map(c => c.dataset.id).includes(ids0[2]), '새 추천에서는 본 혜택이 빠짐'); assert.equal(S().exposures.length, 2, '새 추천 = 새 노출 기록');
+}
 click(top()[0].querySelector('[data-heart]'));
 click(top()[0].querySelector('[data-cart]')); click(top()[1].querySelector('[data-cart]'));
 // 비교 추천: 펼쳤을 때만 노출 기록
