@@ -3,7 +3,7 @@
   "run": "persona-30-s20261212",
   "n": 30,
   "survey_answered": 27,
-  "uploaded": true,
+  "uploaded": false,
   "failed": 0,
   "first_reco_survey_share": {
    "v61": 0.356,
@@ -34,7 +34,7 @@
   },
   "expect_match": "2/20",
   "expect_match_incl_secondary": "6/20",
-  "bias_warning": 17,
+  "bias_warning": 15,
   "note": "설계된 가상 사용자(사람 아님). 숨은 효용 U1로 선택. 소비 유형 예상은 설계자 판단이며 정답이 아니다."
  },
  "rows": [
@@ -617,7 +617,7 @@
    "expect_hit": null,
    "expect_in_secondary": null,
    "secondary": "discover",
-   "bias_warning": true,
+   "bias_warning": false,
    "traits_text": [
     "설문과 다른 분야도 골랐어요",
     "예산을 많이 남겼어요",
@@ -831,7 +831,7 @@
    "expect_hit": false,
    "expect_in_secondary": false,
    "secondary": "discover",
-   "bias_warning": true,
+   "bias_warning": false,
    "traits_text": [
     "설문과 다른 분야도 골랐어요",
     "예산을 많이 썼어요",

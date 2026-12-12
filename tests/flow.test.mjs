@@ -60,7 +60,7 @@ assert.ok(d.querySelector('.trait mark.hl'), '특징 문장 형광펜');
 // 유형 규칙 단위 확인: 같은 장르 3건 확정 → 취향 확고형
 const P = w.buildReport(Object.assign({}, S(), {confirmedIds: w.CATALOG.items.filter(c => c.genre === '음식').slice(0, 3).map(c => c.id), saved: [], events: [], exposures: []})).persona;
 assert.equal(P.key, 'focus', '같은 장르 3건 → 취향 확고형');
-assert.equal(P.ruleVersion, 'persona-v4.3', '유형 규칙 v4.3');
+assert.equal(P.ruleVersion, 'persona-v4.3.1', '유형 규칙 v4.3.1');
 const food = w.CATALOG.items.filter(c => c.genre === '음식'), other = w.CATALOG.items.filter(c => c.genre === '택배·배송');
 const P2 = w.buildReport(Object.assign({}, S(), {survey: null, confirmedIds: [food[0].id, food[1].id, other[0].id], saved: [], events: [], exposures: []})).persona;
 assert.ok(P2.key !== 'focus' && P2.secondary.includes('한 분야 집중'), 'v4.3: 2/3을 겨우 넘긴 취향 확고형은 대표가 아니라 보조 특징');
