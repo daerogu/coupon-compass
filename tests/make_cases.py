@@ -7,7 +7,8 @@ from scorer import Engine
 E = Engine('apps/api/model_web.json'); ids = E.ids; random.seed(0); rng = np.random.default_rng(0)
 surveys = [None, {'genres': ['음식'], 'price': 'low', 'rate': '50', 'region': '수도권'},
            {'genres': ['호텔·료칸', '레저'], 'price': 'high', 'rate': 'any', 'region': '부산·울산·경남'},
-           {'genres': [], 'price': 'any', 'rate': '60', 'region': 'any'}]
+           {'genres': [], 'price': 'any', 'rate': '60', 'region': 'any'},
+           {'genres': ['레슨', '레저'], 'price': 'any', 'rate': 'any', 'region': 'any'}]  # v6.2: 설문 분야가 있는 첫 추천(k0_blend_survey)
 cases = []
 for sv in surveys:
     for n in [0, 1, 3, 8]:

@@ -87,7 +87,9 @@
   Engine.prototype.score = function (sv, events) {
     var f = this.features(sv, events), sm = this.mlp(f.X), tie = rankPct(this.cat.map(function (c) { return c.pop; })).map(function (v) { return 1e-6 * v; });
     if (f.k === 0) {
-      var w = this.M.k0_blend, a = rankPct(sm), b = rankPct(this.cat.map(function (c) { return c.type_pop; })), c = rankPct(this.dae(f.UT));
+      // v6.2: 설문에서 분야를 골랐으면 유형 인기(사용자와 무관한 고정값)를 빼고 MLP + DAE로 시작한다. 설문 없음(오프라인 검증과 같은 조건)은 기존 결합 그대로
+      var sg = sv && (sv.genres || []).some(function (g) { return g in this.M.genre_label_to_idx; }, this);
+      var w = (sg && this.M.k0_blend_survey) || this.M.k0_blend, a = rankPct(sm), b = rankPct(this.cat.map(function (c) { return c.type_pop; })), c = rankPct(this.dae(f.UT));
       return { S: a.map(function (v, i) { return w.mlp * v + w.pop_type * b[i] + w.dae * c[i] + tie[i]; }), X: f.X, mlp: sm, mode: 'k0_blend', k: 0 };
     }
     var al = this.M.profile_alpha || 0;

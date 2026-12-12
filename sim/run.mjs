@@ -13,7 +13,7 @@ import { loadHost } from './host.mjs';
 import { rng, catalogStats, makeTraits, makeUtility, makeSurvey, UTILITY_VERSION } from './agents.mjs';
 
 export const SIM_VERSION = 'sim-1.0';
-const CLIENT_VERSION = 'web-v6.1';
+const CLIENT_VERSION = 'web-v6.2';
 const BUDGET = 10000;                         // 가상 예산 10,000엔(≈145,000원) — 웹과 같음
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 export const CLOCK = { t: Date.parse('2026-12-10T00:00:00Z') };   // 엔진 안 Date.now()가 읽는 시뮬레이션 시계

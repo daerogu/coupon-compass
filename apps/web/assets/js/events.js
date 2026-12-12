@@ -6,7 +6,7 @@
      같은 client_event_id·request_id는 서버가 한 번만 저장하므로(멱등) 재전송해도 중복이 생기지 않는다.
    · 보내는 것: 세션(시작 시각·기기 종류·첫 페이지·예산) → 설문 → 추천 노출 → 행동 → 모의구매 결과 → 체험 평가, 그리고 「세상의 모든 쿠폰」 클릭. */
 (function(){
-  var KEY='cc_state_v3', OB='cc_outbox_v6', VER='web-v6.1';
+  var KEY='cc_state_v3', OB='cc_outbox_v6', VER='web-v6.2';
   function rid(n){return Math.random().toString(36).slice(2,2+(n||8));}
   function sid(){return 'web-'+Date.now().toString(36)+'-'+rid(8);}
   function now(){return new Date().toISOString();}

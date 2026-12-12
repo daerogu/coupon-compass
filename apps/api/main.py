@@ -99,7 +99,7 @@ def _to_engine(events: List[Event], saved: List[str]):
 def health():
     return {'ok': True, 'model': 'Feature-MLP', 'version': ENGINE.M['version'], 'model_version': MODEL_VERSION,
             'snapshot': ENGINE.M['snapshot'], 'catalog': ENGINE.n, 'logging': bool(SUPABASE_URL and SUPABASE_KEY),
-            'simulator_writes': bool(SIM_API_KEY), 'human_logs': HUMAN_LOGS, 'api': '6.1'}
+            'simulator_writes': bool(SIM_API_KEY), 'human_logs': HUMAN_LOGS, 'api': '6.2'}
 
 @app.get('/catalog')
 def catalog():

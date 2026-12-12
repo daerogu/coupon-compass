@@ -111,7 +111,9 @@ class Engine:
         s_mlp = self.mlp(X)
         tie = 1e-6 * self.rank_pct(self.pop_p)
         if k == 0:  # 행동 0건: 실험 C에서 검증한 결합(MLP + 타입 인기 + DAE)
-            w = self.M['k0_blend']
+            # v6.2: 설문에서 분야를 골랐으면 유형 인기를 빼고 MLP + DAE로 시작(engine.js와 동일). 설문 없음은 기존 결합 그대로
+            sg = bool(sv) and any(g in self.M['genre_label_to_idx'] for g in (sv.get('genres') or []))
+            w = (sg and self.M.get('k0_blend_survey')) or self.M['k0_blend']
             s = w['mlp'] * self.rank_pct(s_mlp) + w['pop_type'] * self.rank_pct(self.item[:, 2]) + w['dae'] * self.rank_pct(self.dae(UT))
             return s + tie, X, s_mlp, 'k0_blend'
         a = self.M.get('profile_alpha', 0.0)  # 행동 ≥1건: 관심 프로필(콘텐츠 코사인) 순위를 α만큼 섞음 (실험 C-val로 α=0.1 선택)
