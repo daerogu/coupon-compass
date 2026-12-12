@@ -72,9 +72,9 @@ window.CC_BENEFITS = {
     focus: ['rb21', 'rb22', 'rb18', 'rb08', 'rb28', 'rb19'],
     discover: ['rb05', 'rb28', 'rb06', 'rb04', 'rb07', 'rb31', 'rb01'],
     hunter: ['rb16', 'rb25', 'rb27', 'rb14', 'rb09', 'rb03', 'rb24', 'rb11', 'rb04'],
-    premium: ['rb01', 'rb02', 'rb31', 'rb12', 'rb03', 'rb05', 'rb07', 'rb29', 'rb30'],
+    premium: ['rb02', 'rb12', 'rb30', 'rb31', 'rb01', 'rb03', 'rb05', 'rb07', 'rb29'],
     smart: ['rb11', 'rb10', 'rb26', 'rb17', 'rb23', 'rb14', 'rb09', 'rb16'],
-    careful: ['rb29', 'rb20', 'rb24', 'rb30', 'rb27', 'rb25'],
+    careful: ['rb20', 'rb27', 'rb30', 'rb29', 'rb24', 'rb25'],
     planner: ['rb23', 'rb13', 'rb15', 'rb17', 'rb22', 'rb08'],
     balanced: ['rb13', 'rb19', 'rb15', 'rb12', 'rb20', 'rb21', 'rb18']
   },
