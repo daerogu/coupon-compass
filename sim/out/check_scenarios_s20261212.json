@@ -9,8 +9,8 @@
       "n": 20,
       "errors": 0,
       "reached_report": 18,
-      "mean_behaviors": 2.35,
-      "provisional_share": 0.389,
+      "mean_behaviors": 2.4,
+      "provisional_share": 0.333,
       "last_reco_mode": {
         "mlp+profile": 20
       }
@@ -32,14 +32,14 @@
       "label": "설문과 실제 취향이 다른 사용자",
       "n": 20,
       "errors": 0,
-      "reached_report": 18,
-      "mean_behaviors": 19.35,
-      "provisional_share": 0.278,
-      "top5_survey_first": 0.2,
-      "top5_survey_last": 0.12,
+      "reached_report": 17,
+      "mean_behaviors": 19.3,
+      "provisional_share": 0.235,
+      "top5_survey_first": 0.27,
+      "top5_survey_last": 0.14,
       "top5_real_first": 0.1,
       "top5_real_last": 0.33,
-      "mean_outside_survey_axis": 95.389,
+      "mean_outside_survey_axis": 98.059,
       "report_flags_difference_share": 1,
       "judged_discover": 9,
       "note": "실제로는 X 분야를 좋아하지만 설문에는 Y 분야를 고름"

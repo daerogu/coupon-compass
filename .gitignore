@@ -13,7 +13,7 @@ node_modules/
 !apps/web/data/model.js
 
 # 시뮬레이션 실행 사본(분석 결과 JSON만 골라 커밋)
-sim/out/*.jsonl
+sim/out/**/*.jsonl
 
 # 보고서 Word 파일은 별도 제출(저장소에 올리지 않음)
 report/*.docx
