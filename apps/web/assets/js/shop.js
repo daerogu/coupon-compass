@@ -348,10 +348,10 @@
     $('#resurvey').onclick=function(){resetUI();St.set({onboarded:false});render();window.scrollTo({top:0});};
     document.querySelectorAll('[data-again]').forEach(function(bt){bt.onclick=function(){var b=+bt.dataset.again,sv=S().survey;St.reset();cache={};fullCache={};St.set({nextBudget:b});start(sv,b);};});
     trackResult(rep,P);
-    if(P.type&&!S().fbShown) fbTimer=setTimeout(feedback,30000);
+    if(P.type&&!S().fbShown) fbTimer=setTimeout(feedback,20000);
     var gh=document.querySelector('[data-gohome-genre]'); if(gh) gh.onclick=function(){ui.genre=gh.dataset.gohomeGenre;ui.more=24;St.set({view:'home'});render();var el=document.getElementById('all');if(el&&el.scrollIntoView)el.scrollIntoView();};
   }
-  /* 체험 평가 팝업: 리포트 유형이 나온 뒤 30초에 한 번 띄운다. v6.0: 응답은 익명으로 저장한다(feedback 테이블, 세션당 1행). */
+  /* 체험 평가 팝업: 리포트 유형이 나온 뒤 20초에 한 번 띄운다. v6.0: 응답은 익명으로 저장한다(feedback 테이블, 세션당 1행). */
   var fbTimer=null;
   function feedback(){
     if(S().fbShown||S().view!=='report'||!$('#ov').hidden) return; St.set({fbShown:true});
