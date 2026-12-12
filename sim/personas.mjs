@@ -18,7 +18,8 @@ const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf(k); retur
 const SEED = +opt('--seed', 20261212), API = (opt('--api', '') || '').replace(/\/$/, ''), DRY = a.includes('--dry-run') || !API;
 const KEY = process.env.SIM_API_KEY || '';
 if (!DRY && !KEY) throw new Error('SIM_API_KEY 환경변수가 필요합니다');
-const RUN_ID = `persona-30-s${SEED}`;
+const NP = +opt('--n', 30);                       // 30이면 설계 30명 그대로. 그보다 크면 30명을 차례로 돌며 성향을 조금씩 흔든 변형을 만든다(같은 설계 = 같은 원형)
+const RUN_ID = `persona-${NP}-s${SEED}`;
 
 const G = ['음식', '택배·배송', '호텔·료칸', '헤어 살롱', '릴랙세이션', '네일·아이', '에스테', '레슨', '레저', '건강·의료', '기타'];
 const gw = (o) => { const w = Object.fromEntries(G.map((g) => [g, o[g] ?? 0.02])), s = Object.values(w).reduce((x, y) => x + y, 0); return Object.fromEntries(G.map((g) => [g, +(w[g] / s).toFixed(4)])); };
@@ -57,6 +58,10 @@ const P = [
   { who: '31세 직장인 · 무난하게 이것저것', w: { 음식: 0.3, '택배·배송': 0.25, 릴랙세이션: 0.15, '헤어 살롱': 0.15 }, c: 0.3, ps: 0.5, ds: 0.5, reg: '수도권', nov: 0.4, plan: 0.4, b: 8, rf: 0.4, sv: { g: ['음식', '택배·배송'], p: 'any', rate: 'any', reg: '수도권', pri: 'category' }, expect: 'balanced' },
 ];
 
+// 변형: 원형 성향(0~1)을 ±0.12 안에서 흔들고 둘러보기 횟수를 ±2 바꾼다. 분야 가중치·설문·예상 유형은 원형 그대로(첫 바퀴 30명은 원형 그대로)
+const jr = rng((SEED ^ 0x2545f491) >>> 0), cl = (x) => +Math.min(0.98, Math.max(0.02, x)).toFixed(3), jit = (x) => cl(x + (jr() - 0.5) * 0.24);
+const PL = Array.from({ length: NP }, (_, i) => { const b = P[i % P.length]; if (i < P.length) return { ...b, base: i + 1 };
+  return { ...b, base: (i % P.length) + 1, c: jit(b.c), ps: jit(b.ps), ds: jit(b.ds), nov: jit(b.nov), plan: jit(b.plan), rf: jit(b.rf), b: Math.max(2, b.b + Math.round((jr() - 0.5) * 4)) }; });
 const H = loadHost({ rand: rng(SEED ^ 0x5bd1e995), now: () => CLOCK.t });
 const st = catalogStats(H.CATALOG.items), BY = H.RECO.BY;
 const byGenre = {}; H.CATALOG.items.forEach((c) => { (byGenre[c.genre] = byGenre[c.genre] || []).push(c.id); });
@@ -80,23 +85,23 @@ const svShare = (ids, g) => (g && g.length ? ids.filter((id) => g.includes(BY[id
 async function main() {
   let commit = null; try { commit = execSync('git rev-parse --short HEAD', { cwd: DIR }).toString().trim(); } catch {}
   const OUT = path.join(DIR, 'out'), file = path.join(OUT, RUN_ID + '.jsonl'); fs.writeFileSync(file, '');
-  const run = { sim_run_id: RUN_ID, kind: 'main', simulator_version: SIM_VERSION, utility_version: UTILITY_VERSION, code_commit: commit, seed: SEED, n_target: P.length,
-    params: { design: 'personas-30', client_version: 'web-v6.2', refresh: 'hold + 새 추천 보기', budget: 10000 }, started_at: new Date().toISOString() };
+  const run = { sim_run_id: RUN_ID, kind: 'main', simulator_version: SIM_VERSION, utility_version: UTILITY_VERSION, code_commit: commit, seed: SEED, n_target: PL.length,
+    params: { design: NP === 30 ? 'personas-30' : `personas-30 × 변형 ${NP}`, client_version: 'web-v6.2', refresh: 'hold + 새 추천 보기', budget: 10000 }, started_at: new Date().toISOString() };
   fs.appendFileSync(file, JSON.stringify({ table: 'sim_runs', row: run }) + '\n');
   const o = { api: API, key: KEY };
   if (!DRY) { const h = await warmup(o); if (h.api !== '6.2') throw new Error('API가 6.2가 아닙니다: ' + h.api); await post(o, '/sim_runs', run); }
   // 수정 전 첫 추천(짝 비교): v6.1은 설문이 있어도 MLP + 유형 인기 + DAE
   const Hold = loadHost({ rand: rng(SEED), now: () => CLOCK.t }); Hold.MODEL.k0_blend_survey = null;
   const rows = []; let failed = 0;
-  for (let i = 0; i < P.length; i++) {
-    const p = P[i], s = simulateSession(H, st, i, RUN_ID, SEED, Date.parse('2026-12-13T00:00:00Z') + i * 1800000, optsFor(p));
+  for (let i = 0; i < PL.length; i++) {
+    const p = PL[i], s = simulateSession(H, st, i, RUN_ID, SEED, Date.parse('2026-12-13T00:00:00Z') + i * 1800000, optsFor(p));
     fs.appendFileSync(file, JSON.stringify({ table: 'session', row: s }) + '\n');
     if (!DRY) { try { await upload(o, s); } catch (e) { failed++; console.error('전송 실패', s.session.session_id, e.message); } }
     const sv = p.sv ? p.sv.g : null, ex = s.exposures, first = ex[0].coupon_ids, last = ex[ex.length - 1].coupon_ids;
     const before = Hold.recommend({ method_key: 'discover', survey: p.sv ? { genres: sv, price: p.sv.p, rate: p.sv.rate, region: p.sv.reg, priority: p.sv.pri } : null, events: [], saved: [], k: 5 }).items.map((x) => x.coupon_id);
     const R = s.result, buys = R ? R.confirmed_ids : [];
     const top1 = Object.entries(p.w).sort((x, y) => y[1] - x[1])[0][0];
-    rows.push({ n: i + 1, who: p.who, survey: sv ? sv.join('·') : '건너뜀', real_top: top1,
+    rows.push({ n: i + 1, base: p.base, who: p.who, survey: sv ? sv.join('·') : '건너뜀', real_top: top1,
       first_survey_v61: svShare(before, sv), first_survey_v62: svShare(first, sv), first_real_v62: first.filter((id) => BY[id].genre === top1).length, last_real: last.filter((id) => BY[id].genre === top1).length,
       first_genres: gOf(first).join(','), views: s.events.filter((e) => e.event_type === 'view').length, refreshes: s.refreshes || 0, lists: ex.length,
       bought: buys.length, bought_real: buys.filter((id) => BY[id].genre === top1).length, bought_genres: gOf(buys).join(','),
@@ -104,7 +109,7 @@ async function main() {
       expect: p.expect, expect_hit: p.expect && R && !R.persona_provisional ? R.persona_key === p.expect : null,
       expect_in_secondary: p.expect && R && !R.persona_provisional ? (R.persona_key === p.expect || (R.secondary_keys || []).includes(p.expect)) : null, secondary: R ? (R.secondary_keys || []).join('·') : '', bias_warning: R ? R.exposure_bias_warning : null, traits_text: s.debug ? s.debug.traits_text : [] });
   }
-  const fin = { status: failed ? 'failed' : 'completed', n_completed: P.length - failed, finished_at: new Date().toISOString() };
+  const fin = { status: failed ? 'failed' : 'completed', n_completed: PL.length - failed, finished_at: new Date().toISOString() };
   fs.appendFileSync(file, JSON.stringify({ table: 'finish', row: fin }) + '\n');
   if (!DRY) await post(o, `/sim_runs/${encodeURIComponent(RUN_ID)}/finish`, fin);
   // 요약
@@ -122,7 +127,7 @@ async function main() {
     expect_match: `${ex.filter((r) => r.expect_hit).length}/${ex.length}`, expect_match_incl_secondary: `${ex.filter((r) => r.expect_in_secondary).length}/${ex.length}`, bias_warning: done.filter((r) => r.bias_warning).length,
     note: '설계된 가상 사용자(사람 아님). 숨은 효용 U1로 선택. 소비 유형 예상은 설계자 판단이며 정답이 아니다.',
   };
-  const base = path.join(OUT, `personas_s${SEED}`);
+  const base = path.join(OUT, NP === 30 ? `personas_s${SEED}` : `personas_n${NP}_s${SEED}`);
   fs.writeFileSync(base + '.json', JSON.stringify({ summary: sum, rows }, null, 1));
   const cols = Object.keys(rows[0]).filter((k) => k !== 'traits_text');
   fs.writeFileSync(base + '.csv', '﻿' + [cols.join(',')].concat(rows.map((r) => cols.map((k) => JSON.stringify(r[k] ?? '')).join(','))).join('\n'));

@@ -263,6 +263,43 @@
   }});
 
   /* ===== 8 Engineering ===== */
+  /* v6.3 가상·실제 사용자: 실사용자 20명과 가상 사용자 200명(설계 페르소나 100·무작위 100)을 같은 기준으로 비교 */
+  var U=window.CC_USERS;
+  if(U) panes.push({id:'users',t:'가상·실제 사용자',h:'가상 사용자는 실제 사람처럼 움직였나',p:'배포한 사이트를 실제로 써 본 20명과, 같은 추천·리포트 엔진으로 돌린 가상 사용자 200명을 나란히 놓았습니다. 가상 사용자는 설계 페르소나 100명과 무작위 100명입니다.',html:function(){
+    var G=U.groups, H=G[0], TN={focus:'취향 확고형',hunter:'알뜰한 혜택 탐험가',smart:'스마트 실속 소비자',planner:'계획적인 혜택 전략가',discover:'새로운 취향 발견자',premium:'프리미엄 경험 추구자',careful:'신중한 혜택 탐색가',balanced:'균형 잡힌 소비자',prov:'잠정(판정 보류)'};
+    var TC={focus:'#E8A317',discover:'#2E9E8F',hunter:'#D93A3A',premium:'#7A5AF8',smart:'#3E8FC6',careful:'#5A6679',planner:'#4A6FA5',balanced:'#8A9A5B',prov:'#CBD5E1'};
+    var ORD=['focus','hunter','smart','planner','discover','premium','careful','balanced','prov'];
+    function stack(){ /* 모바일에서도 읽히도록 SVG 대신 가로 막대(HTML) */
+      return '<div class="ustack">'+G.map(function(gr){var tot=gr.done;
+        return '<div class="ustack-row"><p>'+esc(gr.name)+' <span>'+gr.done+'명</span></p><div class="ustack-bar">'+ORD.filter(function(k){return gr.mix[k];}).map(function(k){var v=gr.mix[k]/tot;
+          return '<i style="width:'+(100*v).toFixed(2)+'%;background:'+TC[k]+';color:'+(k==='prov'?NAVY:'#fff')+'" title="'+esc(TN[k])+' '+gr.mix[k]+'명 ('+pr(v,0)+')">'+(v>=0.09?Math.round(100*v)+'%':'')+'</i>';}).join('')+'</div></div>';}).join('')+'</div>'+
+        '<div class="lab-legend">'+ORD.map(function(k){return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+TC[k]+';margin-right:4px"></i>'+esc(TN[k])+'</span>';}).join('')+'</div>';}
+    var rows=[['리포트까지 마친 비율',function(g){return g.done+'/'+g.n;}],['설문 응답',function(g){return g.survey+'/'+g.n;}],['상세 열어 본 횟수(1인)',function(g){return g.views.toFixed(1);}],['관심 혜택 담기(1인)',function(g){return g.saves.toFixed(1);}],
+      ['받아 본 추천 목록 수(1인)',function(g){return g.lists.toFixed(1);}],['확정한 혜택 수(1인)',function(g){return g.items.toFixed(1);}],['가상 예산 사용',function(g){return pr(g.budget,0);}],['살펴본 혜택 ÷ 고른 혜택',function(g){return g.explore_ratio.toFixed(1)+'배';}],['잠정 판정',function(g){return pr(g.prov,0);}],['노출 편향 안내가 뜬 비율',function(g){return pr(g.bias,0);}]];
+    return '<section class="exp"><h3>누구를 비교했나</h3><div class="kpi">'+
+      '<div><b>20명</b><span>실사용자. 12/13 0시 이후 배포 사이트에서 리포트까지 본 사람</span></div>'+
+      '<div><b>100명</b><span>설계 페르소나. 직접 만든 30명을 원형으로, 성향만 조금씩 바꾼 변형 70명</span></div>'+
+      '<div><b>100명</b><span>무작위 가상 사용자. 성향을 무작위로 뽑은 본 실험과 같은 방식</span></div>'+
+      '<div><b>같은 엔진</b><span>세 집단 모두 웹과 같은 추천·소비 성향 규칙(persona-v4.3.1)</span></div></div></section>'+
+    '<section class="exp"><h3>어떻게 움직였나</h3>'+qa('가상 사용자가 사람의 행동을 얼마나 닮았나','세 집단의 체험 기록을 같은 정의로 셌습니다. 사람과 가상 사용자 모두 DB에 같은 형식으로 쌓였습니다.','차이가 크면 시뮬레이션 결과를 사람에게 그대로 옮기면 안 된다는 뜻입니다.')+
+      tbl(['지표','실사용자','페르소나','무작위'],rows.map(function(r){return [r[0]].concat(G.map(function(g){return r[1](g);}));}),{num:[1,2,3],cls:'tbl-users'})+
+      '<p class="ci">사람은 상세를 거의 열지 않고 추천 피드에서 바로 담았습니다(1인 1.3회). 대신 더 많이 고르고(4.5개) 예산도 더 썼습니다(81%). 가상 사용자는 상세를 6~9번 열어 보고 3개 안팎만 골랐습니다. 사람은 많이 고른 덕분에 20명 모두 유형이 확정됐고, 가상 사용자는 20~27%가 잠정으로 남았습니다.</p></section>'+
+    '<section class="exp"><h3>어떤 유형이 나왔나</h3>'+stack()+
+      '<p class="ci">사람 20명은 7개 유형에 고르게 퍼졌습니다. 설계 페르소나는 취향 확고형이 39%로 몰렸는데, 분야 하나를 강하게 좋아하도록 만든 원형이 많았기 때문입니다. 무작위 가상 사용자에서는 프리미엄형이 한 명도 없었지만, 사람 중에는 2명(10%) 나왔습니다.</p></section>'+
+    '<section class="exp"><h3>설계한 대로 판정됐나 '+TAG.post+'</h3>'+qa('「이 사람은 ○○형일 것」이라고 설계한 페르소나가 실제로 그 유형으로 나오나','설계할 때 예상 유형을 적어 둔 '+U.expect.n+'명만 비교했습니다(잠정 제외).','예상은 정답이 아니라 설계자의 짐작입니다. 일치율이 낮다는 건 판정이 마음속 의도보다 실제로 고른 결과를 따른다는 뜻입니다.')+
+      '<div class="kpi"><div><b>'+U.expect.hit+'/'+U.expect.n+'</b><span>대표 유형이 예상과 같음</span></div><div><b>'+U.expect.hit_secondary+'/'+U.expect.n+'</b><span>보조 유형까지 넣으면</span></div></div>'+
+      '<p class="ci">어긋난 50명 중 23명이 취향 확고형으로 판정됐습니다. 노출된 추천이 한 분야로 몰리면 고른 것도 그 분야로 몰려서, 원래 할인이나 가격을 보고 고르는 사람도 「한 분야 집중」 조건을 먼저 넘습니다. 30명으로 했던 점검(2/20, 보조 포함 6/20)과 같은 모습입니다.</p></section>'+
+    '<section class="exp"><h3>탐색 칸은 사람에게도 먹혔나</h3>'+qa('5번째 탐색 칸(평소 안 보던 분야)을 사람이 실제로 골랐나','추천 목록에 들어간 카드마다 확정 구매로 이어졌는지 셌습니다.','사람의 탐색 칸은 30장뿐이라 방향만 보는 기술통계입니다.')+
+      tbl(['집단','탐색 칸 카드','탐색 칸 구매율','고정 칸 카드','고정 칸 구매율'],G.map(function(g){return [g.name.replace('무작위 가상 사용자','무작위').replace('설계 페르소나','페르소나'),n0(g.slot.explore.cards),pr(g.slot.explore.buy),n0(g.slot.fixed.cards),pr(g.slot.fixed.buy)];}),{num:[1,2,3,4]})+
+      '<p class="ci">사람은 탐색 칸 다섯 장 중 한 장꼴(20%)로 골랐습니다. 고정 칸(28%)보다는 낮지만, 평소 안 보던 분야를 보여 줘도 외면하지는 않았다는 뜻입니다. 사람의 구매율이 훨씬 높은 건 상세를 열지 않고 피드에서 바로 담았기 때문이라, 가상 사용자와 수준을 직접 비교하면 안 됩니다.</p></section>'+
+    '<section class="exp"><h3>여기서 배운 것과 한계</h3><ul>'+
+      '<li><b>시뮬레이터를 사람에 맞게 고쳐야 합니다.</b> 가상 사용자는 사람보다 훨씬 많이 보고 적게 샀습니다. 다음 단계는 이번 사람 기록으로 「상세 열기 확률」과 「확정 개수」를 맞추는 것입니다.</li>'+
+      '<li><b>신중한 혜택 탐색가는 지금 규칙으로는 사람에게 거의 나오지 않습니다.</b> 「살펴본 혜택이 고른 수의 4배 이상」이어야 하는데, 사람은 평균 1.2배, 가장 많이 본 사람도 2.7배였습니다. 규칙은 이번에 바꾸지 않았고, 사람 기록이 더 쌓이면 다시 정합니다.</li>'+
+      '<li><b>취향 확고형 쏠림은 노출 편향과 함께 봐야 합니다.</b> 노출 편향 안내가 사람 30%, 설계 페르소나 57%에서 떴습니다.</li>'+
+      '<li><b>사람은 20명입니다.</b> 체험 평가 응답은 4명(평균 4.5점)이라 만족도로 내세우지 않았습니다. 리포트 하단 실제 혜택 카드 클릭은 0건이었습니다. 모두 인과 효과가 아니라 기술통계입니다.</li>'+
+    '</ul></section>';
+  }});
+
   panes.push({id:'eng',t:'운영·품질',h:'서비스로 돌릴 만큼 빠르고 안정적인가',p:'추천 한 번에 걸리는 시간과 모델 크기, 웹 계산이 학습 결과와 같은지 확인한 품질 점검, 그리고 배포 후 운영 계획을 봅니다.',html:function(){
     var O=R.ops,E=O.env,env=L.manifest_env||{};
     return '<section class="exp"><h3>계산 속도와 크기</h3><div class="kpi"><div><b>'+O.latency_median_ms[0].toFixed(1)+'~'+O.latency_median_ms[1].toFixed(1)+'ms</b><span>추천 1회 중앙값(조건별)</span></div><div><b>'+O.latency_p95_ms[0].toFixed(1)+'~'+O.latency_p95_ms[1].toFixed(1)+'ms</b><span>P95</span></div><div><b>'+O.latency_max_ms.toFixed(1)+'ms</b><span>최대</span></div><div><b>'+O.json_KB+'KB</b><span>모델 파일(MLP '+E.mlp_weights_KB+'KB)</span></div><div><b>'+O.rss_increase_MB+'MB</b><span>엔진 로드 메모리 증가</span></div><div><b>4,353 × 5</b><span>MLP 파라미터(34·64·32·1, 5시드)</span></div></div>'+

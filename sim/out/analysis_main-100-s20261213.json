@@ -1,0 +1,352 @@
+{
+  "sim_run_id": "main-100-s20261213",
+  "kind": "main",
+  "seed": 20261213,
+  "utility_version": "U1",
+  "funnel": {
+    "sessions": 100,
+    "survey_answered": 0.86,
+    "views_per_session": 6.65,
+    "saves_per_session": 3.96,
+    "confirmed": 0.94,
+    "items_per_confirmed": 2.809,
+    "exposures": 765,
+    "events": 1683
+  },
+  "exp2": {
+    "slots": {
+      "고정 칸(1위)": {
+        "n_cards": 765,
+        "view_rate": 0.103,
+        "save_rate": 0.055,
+        "purchase_rate": 0.012
+      },
+      "고정 칸(2위)": {
+        "n_cards": 765,
+        "view_rate": 0.101,
+        "save_rate": 0.065,
+        "purchase_rate": 0.016
+      },
+      "고정 칸(3위)": {
+        "n_cards": 765,
+        "view_rate": 0.077,
+        "save_rate": 0.05,
+        "purchase_rate": 0.01
+      },
+      "고정 칸(4위)": {
+        "n_cards": 765,
+        "view_rate": 0.075,
+        "save_rate": 0.048,
+        "purchase_rate": 0.01
+      },
+      "탐색 칸(5번째)": {
+        "n_cards": 765,
+        "view_rate": 0.056,
+        "save_rate": 0.035,
+        "purchase_rate": 0.014
+      }
+    },
+    "explore_by_novelty": {
+      "낮음": {
+        "n_cards": 228,
+        "view_rate": 0.066,
+        "save_rate": 0.035,
+        "purchase_rate": 0.026
+      },
+      "중간": {
+        "n_cards": 239,
+        "view_rate": 0.046,
+        "save_rate": 0.029,
+        "purchase_rate": 0.017
+      },
+      "높음": {
+        "n_cards": 298,
+        "view_rate": 0.057,
+        "save_rate": 0.04,
+        "purchase_rate": 0.003
+      }
+    },
+    "coverage_all": 0.751,
+    "coverage_fixed4_only": 0.556,
+    "note": "추천 목록에 들어간 카드 수가 분모입니다(가상 사용자는 화면이 없음). 탐색 칸 비교는 기술통계이며 정책의 인과 효과가 아닙니다."
+  },
+  "exp3": {
+    "n": 94,
+    "correlations": [
+      {
+        "label": "가격 민감도 ↔ 가격대 축",
+        "expected": "음(−)",
+        "spearman": -0.16,
+        "ci95": [
+          -0.353,
+          0.046
+        ]
+      },
+      {
+        "label": "할인 민감도 ↔ 할인율 축",
+        "expected": "양(+)",
+        "spearman": 0.174,
+        "ci95": [
+          -0.037,
+          0.38
+        ]
+      },
+      {
+        "label": "계획 성향 ↔ 예산 사용 축",
+        "expected": "양(+)",
+        "spearman": 0.314,
+        "ci95": [
+          0.128,
+          0.479
+        ]
+      },
+      {
+        "label": "새 혜택 수용 ↔ 설문 밖 분야 축(설문 응답자)",
+        "expected": "양(+)",
+        "spearman": 0.027,
+        "ci95": [
+          -0.194,
+          0.232
+        ],
+        "n": 80
+      }
+    ],
+    "persona": {
+      "smart": {
+        "n": 23,
+        "share": 0.245,
+        "provisional": 12,
+        "mean_traits": {
+          "price_sensitivity": 0.488,
+          "discount_sensitivity": 0.479,
+          "novelty_preference": 0.43,
+          "planning_tendency": 0.428,
+          "preference_concentration": 0.547
+        }
+      },
+      "hunter": {
+        "n": 21,
+        "share": 0.223,
+        "provisional": 1,
+        "mean_traits": {
+          "price_sensitivity": 0.444,
+          "discount_sensitivity": 0.44,
+          "novelty_preference": 0.395,
+          "planning_tendency": 0.565,
+          "preference_concentration": 0.377
+        }
+      },
+      "focus": {
+        "n": 17,
+        "share": 0.181,
+        "provisional": 0,
+        "mean_traits": {
+          "price_sensitivity": 0.496,
+          "discount_sensitivity": 0.527,
+          "novelty_preference": 0.401,
+          "planning_tendency": 0.467,
+          "preference_concentration": 0.425
+        }
+      },
+      "planner": {
+        "n": 12,
+        "share": 0.128,
+        "provisional": 0,
+        "mean_traits": {
+          "price_sensitivity": 0.444,
+          "discount_sensitivity": 0.586,
+          "novelty_preference": 0.529,
+          "planning_tendency": 0.645,
+          "preference_concentration": 0.466
+        }
+      },
+      "discover": {
+        "n": 11,
+        "share": 0.117,
+        "provisional": 5,
+        "mean_traits": {
+          "price_sensitivity": 0.483,
+          "discount_sensitivity": 0.483,
+          "novelty_preference": 0.384,
+          "planning_tendency": 0.505,
+          "preference_concentration": 0.559
+        }
+      },
+      "balanced": {
+        "n": 6,
+        "share": 0.064,
+        "provisional": 4,
+        "mean_traits": {
+          "price_sensitivity": 0.556,
+          "discount_sensitivity": 0.443,
+          "novelty_preference": 0.379,
+          "planning_tendency": 0.374,
+          "preference_concentration": 0.63
+        }
+      },
+      "careful": {
+        "n": 4,
+        "share": 0.043,
+        "provisional": 3,
+        "mean_traits": {
+          "price_sensitivity": 0.567,
+          "discount_sensitivity": 0.533,
+          "novelty_preference": 0.272,
+          "planning_tendency": 0.183,
+          "preference_concentration": 0.529
+        }
+      }
+    },
+    "provisional_rate": 0.266,
+    "cases": [
+      {
+        "session_id": "main-100-s20261213-0013",
+        "traits": {
+          "preference_concentration": 0.414,
+          "price_sensitivity": 0.359,
+          "discount_sensitivity": 0.169,
+          "region": null,
+          "region_weight": 0,
+          "browse_count": 20,
+          "novelty_preference": 0.549,
+          "planning_tendency": 0.888,
+          "survey_answered": true,
+          "choice_temperature": 0.5
+        },
+        "top_genres": [
+          [
+            "택배·배송",
+            0.1653
+          ],
+          [
+            "헤어 살롱",
+            0.164
+          ],
+          [
+            "건강·의료",
+            0.1393
+          ]
+        ],
+        "survey": {
+          "session_id": "main-100-s20261213-0013",
+          "genres": [
+            "택배·배송",
+            "헤어 살롱",
+            "건강·의료"
+          ],
+          "price": "any",
+          "min_rate": "any",
+          "region": "any",
+          "priority": "category",
+          "answered_at": "2026-12-10T03:00:11.228Z"
+        },
+        "n_views": 20,
+        "confirmed": 3,
+        "persona": "smart",
+        "provisional": false,
+        "axes": {
+          "rate": 84,
+          "price": 3,
+          "field": 33,
+          "field_kind": "outside_survey",
+          "budget": 26
+        }
+      },
+      {
+        "session_id": "main-100-s20261213-0001",
+        "traits": {
+          "preference_concentration": 0.058,
+          "price_sensitivity": 0.034,
+          "discount_sensitivity": 0.778,
+          "region": "수도권",
+          "region_weight": 0.511,
+          "browse_count": 8,
+          "novelty_preference": 0.462,
+          "planning_tendency": 0.933,
+          "survey_answered": false,
+          "choice_temperature": 0.5
+        },
+        "top_genres": [
+          [
+            "에스테",
+            0.1759
+          ],
+          [
+            "건강·의료",
+            0.1643
+          ],
+          [
+            "릴랙세이션",
+            0.1514
+          ]
+        ],
+        "survey": null,
+        "n_views": 8,
+        "confirmed": 3,
+        "persona": "hunter",
+        "provisional": false,
+        "axes": {
+          "rate": 86,
+          "price": 21,
+          "field": 50,
+          "field_kind": "genre_diversity",
+          "budget": 49
+        }
+      },
+      {
+        "session_id": "main-100-s20261213-0005",
+        "traits": {
+          "preference_concentration": 0.109,
+          "price_sensitivity": 0.739,
+          "discount_sensitivity": 0.67,
+          "region": "수도권",
+          "region_weight": 0.568,
+          "browse_count": 7,
+          "novelty_preference": 0.455,
+          "planning_tendency": 0.169,
+          "survey_answered": true,
+          "choice_temperature": 0.5
+        },
+        "top_genres": [
+          [
+            "건강·의료",
+            0.2051
+          ],
+          [
+            "레슨",
+            0.1837
+          ],
+          [
+            "헤어 살롱",
+            0.1638
+          ]
+        ],
+        "survey": {
+          "session_id": "main-100-s20261213-0005",
+          "genres": [
+            "건강·의료",
+            "레슨",
+            "헤어 살롱"
+          ],
+          "price": "low",
+          "min_rate": "30",
+          "region": "수도권",
+          "priority": "price",
+          "answered_at": "2026-12-10T01:00:24.532Z"
+        },
+        "n_views": 7,
+        "confirmed": 2,
+        "persona": "discover",
+        "provisional": true,
+        "axes": {
+          "rate": 50,
+          "price": 13,
+          "field": 100,
+          "field_kind": "outside_survey",
+          "budget": 25
+        }
+      }
+    ]
+  },
+  "limits": "시뮬레이션 조건 안의 검증입니다. 실제 사용자의 만족도·자기 이해·구매 전환 효과는 검증하지 않았습니다."
+}

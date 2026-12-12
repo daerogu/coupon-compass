@@ -60,3 +60,10 @@ details.more ul{margin:8px 0 0;padding-left:1.1em;display:grid;gap:4px;font-size
 .smap-t.m em{color:var(--navy)}
 .smap-t small{font-size:12px;color:var(--muted)}
 .seg-heat{max-width:900px}
+
+/* v6.3 가상·실제 사용자 탭 */
+.ustack{display:grid;gap:10px;margin:6px 0 10px}
+.ustack-row p{margin:0 0 4px;font-size:13px;font-weight:600}.ustack-row p span{color:var(--muted);font-weight:400}
+.ustack-bar{display:flex;height:24px;border-radius:6px;overflow:hidden;background:var(--surface-2)}
+.ustack-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;min-width:2px;border-right:1px solid #fff}
+.tbl-users td:first-child{min-width:9.5em}
