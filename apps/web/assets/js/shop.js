@@ -229,13 +229,13 @@
     var mb=$('#more'); if(mb) mb.onclick=function(){ui.more+=24;render(true);};
   }
   /* v5.1 「왜 이 혜택들인가요?」: 공통 이유 한 줄 → 카드별 태그 → (행동이 있을 때만) 처음 추천과 비교 → 계산 방식은 접어서 쉬운 말로 */
-  var RTAG={profile:'내 관심 조건과 비슷',region:'이용 지역',popular:'인기·신규',price:'할인·가격',mixed:'여러 조건'};
+  var RTAG={profile:'내 관심 조건과 비슷',region:'이용 지역',popular:'많이 찾는 혜택',price:'할인·가격',mixed:'여러 조건'};
   function whyPanel(r){
     var base=S().baseline||[], now=r.items.map(function(i){return i.coupon_id;}), nb=r.n_behavior||0;
     var cnt={}; r.items.forEach(function(i){if(!i.is_explore){var k=i.reason_code||'mixed';cnt[k]=(cnt[k]||0)+1;}});
     var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0]||'mixed';
     var SUM={profile:nb?'최근 둘러보고 저장한 혜택과 분야·가격·할인 조건이 비슷한 혜택을 주로 골랐어요.':(S().survey?'설문에서 고른 조건과 잘 맞는 혜택을 주로 골랐어요.':'많은 사람이 찾는 혜택과 조건이 비슷한 혜택으로 시작했어요.'),
-      region:'선택한 이용 지역에서 쓸 수 있는 혜택을 주로 골랐어요.',popular:'지금 인기가 많거나 새로 올라온 혜택을 주로 골랐어요.',price:'할인율과 가격 조건이 좋은 혜택을 주로 골랐어요.',mixed:'여러 조건이 고르게 맞는 혜택을 골랐어요.'};
+      region:'선택한 이용 지역에서 쓸 수 있는 혜택을 주로 골랐어요.',popular:'많은 사람이 찾거나 새로 올라온 혜택을 주로 골랐어요.',price:'할인율과 가격 조건이 좋은 혜택을 주로 골랐어요.',mixed:'여러 조건이 고르게 맞는 혜택을 골랐어요.'};
     var list='<ul class="whyl">'+r.items.map(function(i){return '<li><b>'+i.rank+'. '+esc(B[i.coupon_id].title)+'</b> <span class="rtag'+(i.is_explore?' ex':'')+'">'+(i.is_explore?'탐색 추천':esc(RTAG[i.reason_code]||'여러 조건'))+'</span><br><span class="muted">'+esc(i.reason)+(i.fact?' · '+esc(i.fact):'')+'</span></li>';}).join('')+'</ul>';
     var change='';
     if(nb>0&&base.length){
@@ -244,7 +244,7 @@
         now.map(function(id,j){var i=base.indexOf(id),tag=i<0?'<span class="mv nw">NEW</span>':((i-j)>0?'<span class="mv up">▲'+(i-j)+'</span>':((i-j)<0?'<span class="mv dn">▼'+(j-i)+'</span>':''));return '<li>'+esc(B[id].title)+' '+tag+'</li>';}).join('')+'</ol></div>';
     }
     return '<details class="why"><summary>왜 이 혜택들인가요?</summary><div class="in">'+
-      '<p class="why1">'+esc(SUM[top])+'</p><p class="muted" style="margin:-4px 0 8px;font-size:13px">다양한 분야를 보여 드리려고 같은 분야는 5칸 중 2칸까지만 넣어요.</p>'+list+change+
+      '<p class="why1">'+esc(SUM[top])+'</p><p class="muted" style="margin:-4px 0 8px;font-size:13px">다양한 분야를 보여 드리려고 같은 분야는 5칸 중 2칸까지만 넣어요.</p>'+(r.mode==='k0_blend'?'<p class="muted" style="margin:-4px 0 8px;font-size:13px">아직 둘러본 기록이 없어서, AI 점수에 많이 찾는 혜택 정보를 함께 반영해 시작했어요. 둘러본 뒤 새 추천을 받으면 내 행동 중심으로 바뀌어요.</p>':'')+list+change+
       '<details class="why sub2"><summary>추천은 어떻게 계산하나요?</summary><div class="in"><p class="muted" style="margin:0">미리 학습해 둔 AI 모델에 지금까지의 설문과 행동을 넣어 점수를 다시 매겨요. 모델을 새로 학습하지는 않아요. 다양한 분야를 보여 드리려고 같은 분야는 5칸 중 2칸까지만 넣고, 다섯 번째 칸은 평소와 다른 혜택을 확률적으로 골라 보여 줘요.</p>'+
       '<p class="muted" style="margin:6px 0 0">카드마다 붙은 이유는 정보를 하나씩 빼 봤을 때 점수가 가장 많이 떨어지는 항목이에요. 점수가 왜 높은지를 보여 줄 뿐, 실제로 살 이유를 뜻하지는 않아요.</p></div></details></div></details>';
   }
