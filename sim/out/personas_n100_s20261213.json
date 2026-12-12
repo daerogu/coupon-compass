@@ -3,7 +3,7 @@
   "run": "persona-100-s20261213",
   "n": 100,
   "survey_answered": 91,
-  "uploaded": false,
+  "uploaded": true,
   "failed": 0,
   "first_reco_survey_share": {
    "v61": 0.356,

@@ -8,7 +8,7 @@ window.CC_USERS = {
   groups: [
     { key: 'human', name: '실사용자', n: 20, done: 20, survey: 14, views: 1.3, saves: 0.9, lists: 2.1, items: 4.5, budget: 0.81, explore_ratio: 1.2, prov: 0, bias: 0.30,
       mix: { focus: 5, hunter: 5, smart: 4, balanced: 2, premium: 2, discover: 1, planner: 1 },
-      slot: { explore: { cards: 30, buy: 0.200 }, fixed: { cards: 164, buy: 0.280 } } },
+      slot: { explore: { cards: 30, buy: 0.200 }, fixed: { cards: 120, buy: 0.383 } } },
     { key: 'persona', name: '설계 페르소나', n: 100, done: 90, survey: 91, views: 8.8, saves: 5.1, lists: 4.8, items: 2.9, budget: 0.61, explore_ratio: 3.4, prov: 0.20, bias: 0.567,
       mix: { focus: 35, hunter: 10, smart: 9, balanced: 5, discover: 4, planner: 4, premium: 3, careful: 2, prov: 18 },
       slot: { explore: { cards: 485, buy: 0.008 }, fixed: { cards: 1940, buy: 0.021 } } },
