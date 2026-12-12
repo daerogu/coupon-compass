@@ -34,7 +34,7 @@ function args() {
 }
 
 // ---------- 체험 1회 ----------
-// opt(점검 실험 전용, sim/checks.mjs): profile(t, r) 숨은 성향 덮어쓰기 · survey(t, r) 설문 덮어쓰기 · shift {at, profile} 둘러보기 도중 취향 바꾸기 · extra(t, viewed, topIds, r) 분야 필터로 찾아본 후보 · debug 리포트 세부 기록.
+// opt(점검 실험 전용, sim/checks.mjs·personas.mjs): hold {p} 둘러본 뒤 「새 추천 보기」를 누를 확률(없으면 매번 새 추천) · profile(t, r) 숨은 성향 덮어쓰기 · survey(t, r) 설문 덮어쓰기 · shift {at, profile} 둘러보기 도중 취향 바꾸기 · extra(t, viewed, topIds, r) 분야 필터로 찾아본 후보 · debug 리포트 세부 기록.
 // 본 실험(run.mjs)은 opt 없이 부르며, 이때는 난수 소비 순서가 v5.1과 같다.
 export function simulateSession(H, st, idx, runId, seed, t0, opt = {}) {
   let h = 2166136261; for (const ch of runId) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);   // 실행 ID를 섞어 실행끼리 ID·성향이 겹치지 않게(같은 실행을 다시 돌리면 같은 값 → 멱등)
@@ -89,7 +89,8 @@ export function simulateSession(H, st, idx, runId, seed, t0, opt = {}) {
     log('view', id, meta); viewed.add(id);
     const pSave = (1 / (1 + Math.exp(-3 * (util.U(id) - 1.2)))) * (0.3 + 0.7 * traits.planning_tendency);
     if (r() < pSave) { S.saved.push(id); log('save', id, meta); }
-    top = recommend();
+    if (!opt.hold) top = recommend();
+    else if (r() < opt.hold.p) { top = recommend(); out.refreshes = (out.refreshes || 0) + 1; }   // 웹 v6.1 보완 이후: 5칸을 유지하다 「새 추천 보기」를 누를 때만 다시 계산
   }
   // ---- 장바구니·확정 ----
   const abandon = r() < 0.08;
@@ -127,7 +128,7 @@ export function simulateSession(H, st, idx, runId, seed, t0, opt = {}) {
 }
 
 // ---------- API 전송 (부모 먼저, 재시도, 멱등) ----------
-async function post(o, p, body) {
+export async function post(o, p, body) {
   for (let a = 0, wait = 1000; ; a++, wait *= 2) {
     try {
       const res = await fetch(o.api + p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Sim-Key': o.key }, body: JSON.stringify(body) });
@@ -138,11 +139,11 @@ async function post(o, p, body) {
     } catch (e) { if (e.fatal || a >= 5) throw e; await new Promise((s) => setTimeout(s, wait)); }
   }
 }
-async function warmup(o) {
+export async function warmup(o) {
   for (let a = 0; a < 12; a++) { try { const r = await fetch(o.api + '/health'); if (r.ok) { const h = await r.json(); if (!h.logging || !h.simulator_writes) throw Object.assign(new Error('API에 DB·시뮬레이터 키가 설정되지 않았습니다: ' + JSON.stringify(h)), { fatal: true }); return h; } } catch (e) { if (e.fatal) throw e; } await new Promise((s) => setTimeout(s, 10000)); }
   throw new Error('API가 응답하지 않습니다(Render가 깨어나는 데 1분 정도 걸릴 수 있음)');
 }
-async function upload(o, s) {
+export async function upload(o, s) {
   const { agent_id, traits, ...rest } = s.session;
   await post(o, '/sessions', { ...rest, agent_id, traits });
   if (s.survey) await post(o, '/surveys', s.survey);
