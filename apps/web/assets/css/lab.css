@@ -16,7 +16,7 @@
 .pane>header{background:var(--navy);color:var(--navy-ink);border-radius:18px;padding:20px 22px;display:grid;gap:6px}
 .pane>header h2{font-size:1.4rem}
 .pane>header p{opacity:.85;font-size:14.5px;max-width:80ch}
-.exp{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;gap:12px;min-width:0}
+.exp{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .exp h3{font-size:1.08rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .qa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:820px){.qa{grid-template-columns:1fr}}
 .qa div{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--ink-2)}
@@ -32,6 +32,7 @@
 .tbl-sm th{background:var(--surface-2);font-weight:600}
 .tbl-sm td.num,.tbl-sm th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tbl-sm tr.hl td{background:var(--accent-soft)}
+@media (max-width:640px){.tbl-sm th,.tbl-sm td{white-space:nowrap}}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi div{background:var(--surface-2);border-radius:12px;padding:12px}
 .kpi b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
@@ -43,7 +44,7 @@
 .heat td.num{color:#fff;font-weight:600}
 /* v5.1 태그 설명(hover·focus) */
 .tag[data-tip]{position:relative;cursor:help}
-.tag[data-tip]:hover::after,.tag[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:max-content;max-width:260px;white-space:normal;background:var(--navy);color:var(--navy-ink);font-weight:400;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;box-shadow:var(--shadow)}
+.tag[data-tip]:hover::after,.tag[data-tip]:focus::after{content:attr(data-tip);box-sizing:border-box;position:absolute;left:var(--tx,0px);top:calc(100% + 6px);z-index:30;width:max-content;max-width:min(260px,calc(100vw - 24px));white-space:normal;background:var(--navy);color:var(--navy-ink);font-weight:400;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;box-shadow:var(--shadow)}
 details.more{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface-2)}
 details.more summary{cursor:pointer;font-weight:600;font-size:13.5px}
 details.more ul{margin:8px 0 0;padding-left:1.1em;display:grid;gap:4px;font-size:13px;color:var(--ink-2)}

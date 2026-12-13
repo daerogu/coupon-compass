@@ -349,5 +349,10 @@
   function toTop(){var tb=$('#tabs'),y=$('#panes').getBoundingClientRect().top+window.scrollY-(tb.offsetHeight+70);if(window.scrollY>y)window.scrollTo({top:Math.max(0,y)});}
   $('#tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;history.replaceState(null,'','#'+b.dataset.id);show(b.dataset.id);toTop();});
   window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
+  /* 오른쪽 끝 태그는 설명이 화면 밖으로 나가지 않게 왼쪽으로 펼침 */
+  var VW=window.innerWidth;window.addEventListener('resize',function(){if(!document.querySelector('.tag[data-tip]:focus,.tag[data-tip]:hover'))VW=window.innerWidth;});
+  function tipSide(e){var t=e.target.closest&&e.target.closest('.tag[data-tip]');if(!t)return;var r=t.getBoundingClientRect(),w=Math.min(260,VW-24),x=Math.min(0,VW-12-(r.left+w));x=Math.max(x,12-r.left);t.style.setProperty('--tx',Math.round(x)+'px');}
+  document.addEventListener('pointerdown',tipSide,true);
+  document.addEventListener('focusin',tipSide);document.addEventListener('mouseover',tipSide);
   show(location.hash.slice(1)||'data');
 })();
