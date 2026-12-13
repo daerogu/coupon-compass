@@ -212,17 +212,17 @@
 <text x="450" y="46" stroke="none" font-size="11">프로필·유형·장르</text><text x="452" y="206" stroke="none" font-size="11">본 쿠폰·프로필·지역</text>
 <path d="M710 109 L740 80 L770 109 L740 138 Z" fill="none"/><text x="740" y="113" text-anchor="middle" stroke="none" font-size="11">행동 없음?</text>
 <line x1="660" y1="109" x2="708" y2="109" marker-end="url(#a8)"/>
-<rect x="800" y="30" width="150" height="58" rx="8" fill="none"/><text x="875" y="52" text-anchor="middle" stroke="none">결합 (예)</text><text x="875" y="70" text-anchor="middle" stroke="none" font-size="11">MLP+유형인기+DAE</text>
+<rect x="782" y="16" width="166" height="80" rx="8" fill="none"/><text x="865" y="37" text-anchor="middle" stroke="none">(예) 순위 결합</text><text x="865" y="56" text-anchor="middle" stroke="none" font-size="11">설문 분야 있음: MLP+DAE</text><text x="865" y="73" text-anchor="middle" stroke="none" font-size="11">설문 분야 없음: MLP+유형인기</text><text x="865" y="88" text-anchor="middle" stroke="none" font-size="11">+DAE (1:1:1)</text>
 <rect x="800" y="130" width="150" height="58" rx="8" fill="none" class="acc" stroke-width="2"/><text x="875" y="154" text-anchor="middle" stroke="none">MLP + 프로필 10%</text><text x="875" y="172" text-anchor="middle" stroke="none" font-size="11">(아니오) 순위 결합</text>
-<path d="M740 80 L740 59 L798 59" fill="none" marker-end="url(#a8)"/><path d="M740 138 L740 159 L798 159" fill="none" marker-end="url(#a8)"/>
-<rect x="40" y="250" width="190" height="58" rx="8" fill="none"/><text x="135" y="274" text-anchor="middle" stroke="none">이미 본 쿠폰 제외</text><text x="135" y="292" text-anchor="middle" stroke="none" font-size="11">→ 「최근 본 혜택」 영역</text>
-<rect x="270" y="250" width="190" height="58" rx="8" fill="none"/><text x="365" y="274" text-anchor="middle" stroke="none">다양성 재정렬</text><text x="365" y="292" text-anchor="middle" stroke="none" font-size="11">같은 장르 감점(λd=0.02) → 상위 4개</text>
-<rect x="500" y="250" width="190" height="58" rx="8" fill="none"/><text x="595" y="274" text-anchor="middle" stroke="none">탐색 1칸</text><text x="595" y="292" text-anchor="middle" stroke="none" font-size="11">남은 후보에서 softmax(T=0.1)</text>
-<rect x="730" y="250" width="210" height="58" rx="8" fill="none" class="acc" stroke-width="2"/><text x="835" y="274" text-anchor="middle" stroke="none" font-weight="700">추천 4개 + 탐색 1개</text><text x="835" y="292" text-anchor="middle" stroke="none" font-size="11">추천 이유 · 추천 비중 · 노출 기록</text>
-<path d="M875 188 L875 222 L135 222 L135 248" fill="none" marker-end="url(#a8)"/><path d="M950 59 L956 59 L956 222 L875 222" fill="none"/>
-<line x1="230" y1="279" x2="268" y2="279" marker-end="url(#a8)"/><line x1="460" y1="279" x2="498" y2="279" marker-end="url(#a8)"/><line x1="690" y1="279" x2="728" y2="279" marker-end="url(#a8)"/>
+<path d="M740 80 L740 59 L780 59" fill="none" marker-end="url(#a8)"/><path d="M740 138 L740 159 L798 159" fill="none" marker-end="url(#a8)"/>
+<rect x="40" y="250" width="190" height="68" rx="8" fill="none"/><text x="135" y="276" text-anchor="middle" stroke="none">이미 본 쿠폰 제외</text><text x="135" y="298" text-anchor="middle" stroke="none" font-size="11">→ 「최근 본 혜택」 영역</text>
+<rect x="270" y="250" width="190" height="68" rx="8" fill="none"/><text x="365" y="272" text-anchor="middle" stroke="none">다양성 재정렬 → 상위 4개</text><text x="365" y="291" text-anchor="middle" stroke="none" font-size="11">같은 장르 감점(λd=0.02)</text><text x="365" y="307" text-anchor="middle" stroke="none" font-size="11">5칸 중 같은 분야는 2칸까지</text>
+<rect x="500" y="250" width="190" height="68" rx="8" fill="none"/><text x="595" y="276" text-anchor="middle" stroke="none">탐색 1칸</text><text x="595" y="298" text-anchor="middle" stroke="none" font-size="11">남은 후보에서 softmax(T=0.1)</text>
+<rect x="730" y="250" width="210" height="68" rx="8" fill="none" class="acc" stroke-width="2"/><text x="835" y="276" text-anchor="middle" stroke="none" font-weight="700">추천 4개 + 탐색 1개</text><text x="835" y="298" text-anchor="middle" stroke="none" font-size="11">추천 이유 · 추천 비중 · 노출 기록</text>
+<path d="M875 188 L875 222 L135 222 L135 248" fill="none" marker-end="url(#a8)"/><path d="M948 59 L956 59 L956 222 L875 222" fill="none"/>
+<line x1="230" y1="284" x2="268" y2="284" marker-end="url(#a8)"/><line x1="460" y1="284" x2="498" y2="284" marker-end="url(#a8)"/><line x1="690" y1="284" x2="728" y2="284" marker-end="url(#a8)"/>
 </g></svg></div>
-    <figcaption>웹 추천 흐름 — 한 번의 추천 요청. 모델은 다시 학습하지 않고 클릭할 때마다 피처만 다시 계산합니다(225개 쿠폰 × 5개 모델, 브라우저에서 수십 ms). 행동이 없을 때의 결합 비율(1:1:1, 순위 백분위 합)과 행동이 생긴 뒤의 관심 프로필 비중(α=0.1, MLP 순위 + 0.1×콘텐츠 코사인 순위)은 신규 사용자 검증(C-val)에서, 다양성 λ<sub>d</sub>=0.02와 탐색 온도 T=0.1은 검증 구간에서 골랐습니다. α=0.1은 C-val에서 안 본 쿠폰 적중률 0.229 → 0.248(가장 높음), 관심 장르 일치율 23.5% → 34.4%였고, 기존 사용자 검증에서는 HR이 0.416 → 0.380으로 낮아져 신규 사용자 서비스에만 맞는 값입니다.</figcaption></figure>
+    <figcaption>웹 추천 흐름 — 한 번의 추천 요청. 모델은 다시 학습하지 않고 클릭할 때마다 피처만 다시 계산합니다(225개 쿠폰 × 5개 모델, 브라우저에서 수십 ms). 행동이 없을 때의 결합 비율(1:1:1, 순위 백분위 합. 설문에서 분야를 고르면 유형 인기를 빼고 MLP·DAE 1:1)과 행동이 생긴 뒤의 관심 프로필 비중(α=0.1, MLP 순위 + 0.1×콘텐츠 코사인 순위)은 신규 사용자 검증(C-val)에서, 다양성 λ<sub>d</sub>=0.02와 탐색 온도 T=0.1은 검증 구간에서 골랐습니다. 설문 결합(v6.2)과 같은 분야 2칸 상한(v6.1)은 검증으로 고른 값이 아니라 웹 테스트에서 정한 화면 규칙입니다(아래 상자). α=0.1은 C-val에서 안 본 쿠폰 적중률 0.229 → 0.248(가장 높음), 관심 장르 일치율 23.5% → 34.4%였고, 기존 사용자 검증에서는 HR이 0.416 → 0.380으로 낮아져 신규 사용자 서비스에만 맞는 값입니다.</figcaption></figure>
   <div class="box"><h3 style="margin:0">고정 Top-5와 추천 4개 + 탐색 1개</h3>
     <ul><li><b>고정 Top-5</b>: 점수 상위 다섯 장을 그대로 보여 줍니다.</li>
       <li><b>추천 4개 + 탐색 1개</b>: 순서를 조정한 상위 4개는 고정하고, 남은 후보 전체에서 softmax(점수/T) 확률로 한 장을 뽑아 「탐색 추천」으로 보여 줍니다. 웹이 쓰는 방식입니다.</li>
@@ -454,7 +454,7 @@
 </div>
     <figcaption>비즈니스 모델. 소비자는 무료로 쓰고, 엔진과 소비 이해가 필요한 기업이 비용을 냅니다.</figcaption></figure>
   <div class="tbl-wrap"><table><thead><tr><th>수익원</th><th>누가 내나</th><th>무엇을 받나</th><th>지금 있는 근거</th></tr></thead><tbody>
-    <tr><td><b>① 엔진 탑재 (B2B2C)</b><br>라이선스료</td><td>카드사·통신사·멤버십 앱</td><td>앱 안 혜택 피드 개인화, 고객별 소비 성향 리포트, 추천 이유</td><td>브라우저에서 클릭마다 다시 계산하는 엔진과 같은 계산의 API(서버 없이도 동작). 같은 신규 사용자 89명에서 행동 0건 → 10건일 때 HR@5 0.213 → 0.697</td></tr>
+    <tr><td><b>① 엔진 탑재 (B2B2C)</b><br>라이선스료</td><td>카드사·통신사·멤버십 앱</td><td>앱 안 혜택 피드 개인화, 고객별 소비 성향 리포트, 추천 이유</td><td>브라우저에서 클릭마다 다시 계산하는 엔진(서버를 거치지 않음)과 같은 계산의 API. 같은 신규 사용자 89명에서 행동 0건 → 10건일 때 HR@5 0.213 → 0.697</td></tr>
     <tr><td><b>② 제휴 성과 수수료</b></td><td>쿠폰 플랫폼·가맹점</td><td>성향에 맞는 소비자에게 혜택 노출과 연결</td><td>그날 처음 올라온 쿠폰 적중률 0.432(Item-CF 0.118). 세상의 모든 쿠폰 Beta에서 실제 혜택 클릭을 익명으로 기록(<code>benefit_click_stats</code>)</td></tr>
     <tr><td><b>③ 비식별 집계 인사이트</b> (보조)</td><td>브랜드·마케터</td><td>고객군·성향별로 어떤 혜택에 반응하는지 집계한 리포트</td><td>실험실 04 <a href="lab.html#segment">고객군별 쿠폰 선호도</a>가 리포트의 예시(성별·연령 10개 군 × 13개 분야)</td></tr>
   </tbody></table></div>
