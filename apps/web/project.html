@@ -291,11 +291,11 @@
 <line x1="220" y1="296" x2="398" y2="296" stroke-dasharray="5 4" marker-end="url(#a1)"/><text x="309" y="288" text-anchor="middle" stroke="none" font-size="11">가상 사용자 로그 POST</text>
 <line x1="600" y1="306" x2="758" y2="306" stroke-dasharray="5 4" marker-end="url(#a1)"/><text x="679" y="298" text-anchor="middle" stroke="none" font-size="11">서버 키로만 저장</text>
 </g></svg></div>
-    <figcaption>학습과 추론의 분리. 브라우저 엔진(engine.js)과 API(scorer.py)가 같은 <code>model_web.json</code>을 읽어 같은 계산을 하고, 결과 일치는 16개 사례로 테스트합니다. 점선은 배포 후 가상 사용자 시뮬레이터가 쓰는 경로입니다. 실제 방문자의 체험도 계산은 브라우저에서 하고, v6.0부터 노출·행동·결과·평가를 API(/human/batch)를 거쳐 익명으로 DB에 쌓습니다. 웹은 Vercel, API는 Render, DB는 Supabase에 올립니다.</figcaption></figure>
+    <figcaption>학습과 추론의 분리. 브라우저 엔진(engine.js)과 API(scorer.py)가 같은 <code>model_web.json</code>을 읽어 같은 계산을 하고, 결과 일치는 20개 사례로 테스트합니다. 점선은 배포 후 가상 사용자 시뮬레이터가 쓰는 경로입니다. 실제 방문자의 체험도 계산은 브라우저에서 하고, v6.0부터 노출·행동·결과·평가를 API(/human/batch)를 거쳐 익명으로 DB에 쌓습니다. 웹은 Vercel, API는 Render, DB는 Supabase에 올립니다.</figcaption></figure>
   <div class="stats4" id="ops"></div>
   <p class="ci" id="opsenv"></p>
   <details class="why"><summary>행동 수·설문 유무별 계산 시간</summary><div class="in"><div class="tbl-wrap"><table id="opsT"></table></div>
-    <p class="ci">위 시간은 Python 추천 엔진이 한 번 계산하는 시간입니다. 브라우저에서 화면이 바뀌기까지의 시간은 아니고, 그건 통합 테스트에서 따로 잴 계획입니다. 브라우저 엔진은 같은 입력에서 같은 결과를 내는지(16/16)만 확인했습니다.</p></div></details>
+    <p class="ci">위 시간은 Python 추천 엔진이 한 번 계산하는 시간입니다. 브라우저에서 화면이 바뀌기까지의 시간은 아니고, 그건 통합 테스트에서 따로 잴 계획입니다. 브라우저 엔진은 같은 입력에서 같은 결과를 내는지(20/20)만 확인했습니다.</p></div></details>
   <details class="why"><summary>API</summary><div class="in">
     <div class="tbl-wrap"><table><thead><tr><th>엔드포인트</th><th>입력</th><th>출력·역할</th></tr></thead><tbody>
       <tr><td><code>POST /recommendations</code></td><td>session_id, 설문, 행동 목록, 저장 목록, k</td><td>mode(행동 이력 없음/있음), 쿠폰별 순위·점수·이유 코드, 탐색 칸 여부와 확률 3필드. 브라우저 엔진과 같은 결과(<code>tests/parity.test.mjs</code>)</td></tr>
@@ -325,7 +325,7 @@
     <tr><td>데이터·모델 갱신 <span class="ci">(계획)</span></td><td>지금 웹은 2012-06-18 카탈로그를 고정 재현합니다. 운영한다면 카탈로그·인기 집계는 매일 12시, MLP는 주 1회 최근 28일로 다시 학습하고, 검증 HR이 기존보다 0.02 넘게 낮으면 배포하지 않습니다.</td></tr>
     <tr><td>신규 사용자 · 신규 쿠폰</td><td>행동이 없으면 MLP+유형 인기+DAE 결합(설문에서 분야를 고르면 MLP+DAE), 하나라도 생기면 MLP+관심 프로필. 쿠폰은 ID가 아니라 속성으로 점수를 내니 등록 즉시 추천할 수 있고, 기록 없는 유형은 상위 유형 인기도로 대신합니다.</td></tr>
     <tr><td>데이터 부족</td><td>설문을 건너뛰고 행동도 없으면 인기·유형 기반으로 시작하고 화면에 알려 줍니다.</td></tr>
-    <tr><td>품질 점검</td><td><b>구현</b>: Python·브라우저 계산 비교 16개 사례, 단위·API 테스트 22개, 서비스 전체 흐름 테스트(jsdom), 결과 비교 도구(<code>tools/compare_results.py</code>). <b>계획</b>: 피처 분포 감시(예: 유형 인기도가 후보 분포에서 크게 벗어나면 경보), Coverage·탐색 칸 반응률 주간 점검</td></tr>
+    <tr><td>품질 점검</td><td><b>구현</b>: Python·브라우저 계산 비교 20개 사례, 단위·API 테스트 28개, 서비스 전체 흐름 테스트(jsdom), 결과 비교 도구(<code>tools/compare_results.py</code>). <b>계획</b>: 피처 분포 감시(예: 유형 인기도가 후보 분포에서 크게 벗어나면 경보), Coverage·탐색 칸 반응률 주간 점검</td></tr>
     <tr><td>문제 발생 시</td><td><b>구현</b>: 모델 계산이 실패하면 「지금 인기 있는 혜택」으로 대신하고(흐름 테스트로 확인), API가 없어도 브라우저 계산은 계속됩니다. <b>계획</b>: 로그 전송이 실패하면 보관해 두었다 다시 보내기, 카드가 실제로 화면에 보였는지 기록, 극단적인 피처 값 상한 처리</td></tr>
   </tbody></table></div>
 </section>
@@ -496,6 +496,7 @@
     <tr><td>v6.0</td><td>문제의식을 세 가지로 정리(인기순·자기 기준·흩어진 혜택), 리포트 아래 성향별 실제 혜택 예시, 「세상의 모든 쿠폰」 Beta 미리보기 페이지, 실험실 04 「고객군별 쿠폰 선호도」, 4단계 로드맵, 비즈니스 모델·기대효과(9절), 실제 방문자 익명 기록(DB 마이그레이션 v6.0, 체험 평가 저장). 모델·가중치·추천 방식은 v4.1 그대로</td><td>보고서 v6.0과 맞춤, 「나를 알기 → 실제 혜택 → 혜택 모음 → 소비 에이전트」로 이어지는 방향을 보여 주고 실사용자로 검증</td></tr>
     <tr><td>v6.1</td><td>세상의 모든 쿠폰을 휴대폰 콘셉트 화면 4장(아침 알림·오늘의 피드·저장 이유·마감 알림)으로, 서비스 소개를 문제 → 질문·답 구조로 정리, 실제 혜택 카드에 브랜드 로고와 색, 리포트 하단은 설문 분야를 반영해 순서 결정, 프로젝트 상세 중간 → 기말 12행 표·비즈니스 모델 그림·기대효과·로드맵 도식, 기록 전송 안정화(세션 분할 전송·요청 제한). 모델·가중치·추천 방식은 v4.1 그대로</td><td>서비스 경험이 실제처럼 보이고 연구와 이어지게, 배포 전 기록 안정화</td></tr>
     <tr><td>v6.2</td><td>설문에서 분야를 고른 첫 추천은 MLP + DAE로 시작(설문 분야 반영 30% → 56%), 쿠폰을 눌러 봐도 추천 5칸 유지·「새 추천 보기」로 갱신, 이용 방법 3단계 안내, 추천 이유 태그 「많이 찾는 혜택」, 실사용자 20명·가상 사용자 비교와 온라인 추천 성능(실험실 「사용자 테스트」), 서비스 소개 쇼릴</td><td>직접 테스트에서 레슨·레저를 골라도 첫 추천에 보이지 않는 문제를 찾아, 실사용자 모집 초기에 바로 고침</td></tr>
+    <tr><td>v6.4</td><td>사이트 아이콘·카카오톡 공유 미리보기, 실험실 휴대폰 화면 보완, 실사용자 테스트의 노출 영향 설명과 첫 추천 실패·개선 사례(실제 설문 29개 재계산: 고른 분야가 AI 추천 4칸에 없는 경우 11→0건), 테스트 수 갱신(일치 20/20, pytest 28), README 「보고서와 코드 대응」 표. 모델·추천 방식은 그대로</td></tr>
   </tbody></table></div></div></details>
   <details class="why"><summary>사이트는 어떻게 나뉘어 있나</summary><div class="in"><div class="tbl-wrap"><table><thead><tr><th>페이지</th><th>역할</th></tr></thead><tbody>
     <tr><td>서비스 소개</td><td>문제와 서비스의 답, 세 가지 질문, 실제 화면으로 본 체험 흐름 6단계, 대표 수치, 로드맵</td></tr>
@@ -511,7 +512,7 @@
 
 </main>
 </div>
-<footer class="site"><div class="wrap">Coupon Compass · KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · v6.2<br><span class="lognote">서비스 개선과 수업 프로젝트 분석을 위해 이 사이트에서의 선택·클릭을 익명으로 기록해요. 이름·연락처는 받지 않아요.</span></div></footer>
+<footer class="site"><div class="wrap">Coupon Compass · KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · v6.4<br><span class="lognote">서비스 개선과 수업 프로젝트 분석을 위해 이 사이트에서의 선택·클릭을 익명으로 기록해요. 이름·연락처는 받지 않아요.</span></div></footer>
 <script src="data/results.js"></script>
 <script src="assets/js/persona.js"></script>
 <script src="assets/js/project.js"></script>
