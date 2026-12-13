@@ -263,9 +263,9 @@
   }});
 
   /* ===== 8 Engineering ===== */
-  /* v6.2 사용자 테스트: 실사용자 20명과 가상 사용자 200명(설계 페르소나 100·무작위 100)을 같은 기준으로 비교 */
+  /* v6.2 사용자 테스트: 실사용자 20명과 가상 사용자 200명(설계 페르소나 100·무작위 100)이 같은 추천에 어떻게 반응했는지 */
   var U=window.CC_USERS;
-  if(U) panes.push({id:'users',t:'사용자 테스트',h:'가상 사용자는 실제 사람처럼 움직였나',p:'배포한 사이트를 실제로 써 본 20명과, 같은 추천·리포트 엔진으로 돌린 가상 사용자 200명을 나란히 놓았습니다. 가상 사용자는 설계 페르소나 100명과 무작위 100명입니다.',html:function(){
+  if(U) panes.push({id:'users',t:'사용자 테스트',h:'실사용자와 가상 사용자는 추천에 어떻게 반응했나',p:'배포 사이트를 실제로 쓴 20명과, 같은 추천·리포트 엔진으로 돌린 가상 사용자 200명(설계 페르소나 100명, 무작위 100명)이 같은 추천을 받고 어떻게 움직였는지 정리했습니다.',html:function(){
     var G=U.groups, H=G[0], TN={focus:'취향 확고형',hunter:'알뜰한 혜택 탐험가',smart:'스마트 실속 소비자',planner:'계획적인 혜택 전략가',discover:'새로운 취향 발견자',premium:'프리미엄 경험 추구자',careful:'신중한 혜택 탐색가',balanced:'균형 잡힌 소비자',prov:'잠정(판정 보류)'};
     var TC={focus:'#E8A317',discover:'#2E9E8F',hunter:'#D93A3A',premium:'#7A5AF8',smart:'#3E8FC6',careful:'#5A6679',planner:'#4A6FA5',balanced:'#8A9A5B',prov:'#CBD5E1'};
     var ORD=['focus','hunter','smart','planner','discover','premium','careful','balanced','prov'];
@@ -276,31 +276,44 @@
         '<div class="lab-legend">'+ORD.map(function(k){return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+TC[k]+';margin-right:4px"></i>'+esc(TN[k])+'</span>';}).join('')+'</div>';}
     var rows=[['리포트까지 마친 비율',function(g){return g.done+'/'+g.n;}],['설문 응답',function(g){return g.survey+'/'+g.n;}],['상세 열어 본 횟수(1인)',function(g){return g.views.toFixed(1);}],['관심 혜택 담기(1인)',function(g){return g.saves.toFixed(1);}],
       ['받아 본 추천 목록 수(1인)',function(g){return g.lists.toFixed(1);}],['확정한 혜택 수(1인)',function(g){return g.items.toFixed(1);}],['가상 예산 사용',function(g){return pr(g.budget,0);}],['살펴본 혜택 ÷ 고른 혜택',function(g){return g.explore_ratio.toFixed(1)+'배';}],['잠정 판정',function(g){return pr(g.prov,0);}],['노출 편향 안내가 뜬 비율',function(g){return pr(g.bias,0);}]];
+    var O=U.online, Hm=G[0], Pe=G[1], Ra=G[2];
+    function card(name,n,head,items,c){return '<div style="border:1px solid #DDE3EA;border-top:4px solid '+c+';border-radius:14px;padding:16px 18px;background:#fff"><p style="margin:0;font-size:13px;color:#5A6679">'+esc(name)+' · '+n+'</p><p style="margin:6px 0 10px;font-weight:700;font-size:17px;line-height:1.4">'+esc(head)+'</p><ul style="margin:0;padding-left:18px">'+items.map(function(x){return '<li style="margin:5px 0">'+x+'</li>';}).join('')+'</ul></div>';}
     return '<section class="exp"><h3>누구를 비교했나</h3><div class="kpi">'+
       '<div><b>20명</b><span>실사용자. 12/13 0시 이후 배포 사이트에서 리포트까지 본 사람</span></div>'+
-      '<div><b>100명</b><span>설계 페르소나. 직접 만든 30명을 원형으로, 성향만 조금씩 바꾼 변형 70명</span></div>'+
+      '<div><b>100명</b><span>설계 페르소나. 나이·상황·관심 분야를 정한 30명을 원형으로, 성향만 조금씩 바꾼 변형 70명</span></div>'+
       '<div><b>100명</b><span>무작위 가상 사용자. 성향을 무작위로 뽑은 본 실험과 같은 방식</span></div>'+
       '<div><b>같은 엔진</b><span>세 집단 모두 웹과 같은 추천·소비 성향 규칙(persona-v4.3.1)</span></div></div></section>'+
-    (U.online?'<section class="exp"><h3>추천은 실제 선택을 맞혔나</h3>'+qa('실사용자가 고른 쿠폰이 AI 추천 상위 5개 안에 있었나','오프라인 평가처럼, 각 사람이 확정한 쿠폰을 정답으로 두고 확정 직전까지의 기록으로 225개 쿠폰 순위를 다시 매겼습니다. 인기순·무작위와 같은 조건으로 비교했습니다.','사람은 AI 추천을 보고 고르기 때문에 AI 쪽에 유리할 수 있습니다. 그래서 AI 추천 칸이 아니라 직접 둘러보다 산 쿠폰만 정답으로 둔 결과를 주 지표로 봅니다.')+
-      '<div class="kpi"><div><b>'+(U.online.browse.ai).toFixed(2)+'</b><span>직접 둘러보다 산 쿠폰 기준 HR@5 (AI 추천, '+U.online.browse.n+'명)</span></div><div><b>'+(U.online.browse.pop).toFixed(2)+'</b><span>같은 기준 인기순</span></div><div><b>'+Math.round(100*U.online.from_ai/U.online.purchases)+'%</b><span>산 쿠폰 '+U.online.purchases+'개 중 AI 추천 5칸에서 고른 비율</span></div><div><b>'+U.online.sessions_ai+'/'+U.online.sessions+'</b><span>추천 5칸에서 하나 이상 산 사람</span></div></div>'+
-      tbl(['정답 기준','AI 추천','인기순','무작위'],[['직접 둘러보다 산 쿠폰 ('+U.online.browse.n+'명)',U.online.browse.ai.toFixed(2),U.online.browse.pop.toFixed(2),U.online.browse.rand.toFixed(2)],['설문만으로 매긴 첫 추천 ('+U.online.survey.n+'명)',U.online.survey.ai.toFixed(2)+' (수정 전 '+U.online.survey.ai_old.toFixed(2)+')',U.online.survey.pop.toFixed(2),U.online.survey.rand.toFixed(2)]],{num:[1,2,3]})+
-      '<p class="ci">HR@5는 확정한 쿠폰 중 하나라도 상위 5개 안에 있으면 맞힌 것으로 셉니다. 오프라인 HR@5(0.415)와 수준을 직접 비교할 수는 없습니다. 웹에서는 한 사람이 평균 4.5개를 골라 정답이 많고, 설문과 직전 행동이 함께 들어가며, 사람이 추천을 보고 고르기 때문입니다. 20명 기록이라 방향을 보는 기술통계입니다.</p></section>':'')+
-    '<section class="exp"><h3>어떻게 움직였나</h3>'+qa('가상 사용자가 사람의 행동을 얼마나 닮았나','세 집단의 체험 기록을 같은 정의로 셌습니다. 사람과 가상 사용자 모두 DB에 같은 형식으로 쌓였습니다.','차이가 크면 시뮬레이션 결과를 사람에게 그대로 옮기면 안 된다는 뜻입니다.')+
-      tbl(['지표','실사용자','페르소나','무작위'],rows.map(function(r){return [r[0]].concat(G.map(function(g){return r[1](g);}));}),{num:[1,2,3],cls:'tbl-users'})+
-      '<p class="ci">사람은 상세를 거의 열지 않고 추천 피드에서 바로 담았습니다(1인 1.3회). 대신 더 많이 고르고(4.5개) 예산도 더 썼습니다(81%). 가상 사용자는 상세를 6~9번 열어 보고 3개 안팎만 골랐습니다. 사람은 많이 고른 덕분에 20명 모두 유형이 확정됐고, 가상 사용자는 20~27%가 잠정으로 남았습니다.</p></section>'+
-    '<section class="exp"><h3>어떤 유형이 나왔나</h3>'+stack()+
-      '<p class="ci">사람 20명은 7개 유형에 고르게 퍼졌습니다. 설계 페르소나는 취향 확고형이 39%로 몰렸는데, 분야 하나를 강하게 좋아하도록 만든 원형이 많았기 때문입니다. 무작위 가상 사용자에서는 프리미엄형이 한 명도 없었지만, 사람 중에는 2명(10%) 나왔습니다.</p></section>'+
-    '<section class="exp"><h3>설계한 대로 판정됐나 '+TAG.post+'</h3>'+qa('「이 사람은 ○○형일 것」이라고 설계한 페르소나가 실제로 그 유형으로 나오나','설계할 때 예상 유형을 적어 둔 '+U.expect.n+'명만 비교했습니다(잠정 제외).','예상은 정답이 아니라 설계자의 짐작입니다. 일치율이 낮다는 건 판정이 마음속 의도보다 실제로 고른 결과를 따른다는 뜻입니다.')+
-      '<div class="kpi"><div><b>'+U.expect.hit+'/'+U.expect.n+'</b><span>대표 유형이 예상과 같음</span></div><div><b>'+U.expect.hit_secondary+'/'+U.expect.n+'</b><span>보조 유형까지 넣으면</span></div></div>'+
-      '<p class="ci">어긋난 50명 중 23명이 취향 확고형으로 판정됐습니다. 노출된 추천이 한 분야로 몰리면 고른 것도 그 분야로 몰려서, 원래 할인이나 가격을 보고 고르는 사람도 「한 분야 집중」 조건을 먼저 넘습니다. 30명으로 했던 점검(2/20, 보조 포함 6/20)과 같은 모습입니다.</p></section>'+
-    '<section class="exp"><h3>탐색 칸은 사람에게도 먹혔나</h3>'+qa('5번째 탐색 칸(평소 안 보던 분야)을 사람이 실제로 골랐나','추천 목록에 들어간 카드마다 확정 구매로 이어졌는지 셌습니다.','사람의 탐색 칸은 30장뿐이라 방향만 보는 기술통계입니다.')+
+    '<section class="exp"><h3>세 집단은 이렇게 달랐다</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">'+
+      card('실사용자',Hm.done+'명','추천 피드에서 바로 고르고, 많이 담았다',[
+        '상세는 1인 <b>'+Hm.views.toFixed(1)+'회</b>만 열고 카드에서 바로 담음',
+        '확정 <b>'+Hm.items.toFixed(1)+'개</b>, 가상 예산 <b>'+pr(Hm.budget,0)+'</b> 사용',
+        (O?'산 쿠폰 '+O.purchases+'개 중 <b>'+Math.round(100*O.from_ai/O.purchases)+'%</b>가 AI 추천 5칸에서':''),
+        '유형이 7개로 퍼짐, 잠정 판정 <b>0%</b>'],'#E8A317')+
+      card('설계 페르소나',Pe.done+'명','꼼꼼히 비교하고 찜한 뒤 적게 골랐다',[
+        '상세 1인 <b>'+Pe.views.toFixed(1)+'회</b>, 관심 담기 <b>'+Pe.saves.toFixed(1)+'회</b>',
+        '확정 <b>'+Pe.items.toFixed(1)+'개</b>, 가상 예산 <b>'+pr(Pe.budget,0)+'</b> 사용',
+        '취향을 분명히 정해 둔 사람이 많아 취향 확고형 <b>'+pr(Pe.mix.focus/Pe.done,0)+'</b>',
+        '노출 편향 안내 <b>'+pr(Pe.bias,0)+'</b>로 가장 자주 뜸'],'#2E9E8F')+
+      card('무작위 가상 사용자',Ra.done+'명','많이 둘러봤지만 적게 골라 판정이 늦었다',[
+        '상세 1인 <b>'+Ra.views.toFixed(1)+'회</b>, 받아 본 추천 목록 <b>'+Ra.lists.toFixed(1)+'개</b>',
+        '확정 <b>'+Ra.items.toFixed(1)+'개</b>, 가상 예산 <b>'+pr(Ra.budget,0)+'</b> 사용',
+        '잠정 판정 <b>'+pr(Ra.prov,0)+'</b>로 가장 많음',
+        '알뜰한 혜택 탐험가 <b>'+pr(Ra.mix.hunter/Ra.done,0)+'</b>, 프리미엄형은 0명'],'#4A6FA5')+
+      '</div><p class="ci">같은 추천을 받아도 사람은 「보고 바로 고르는」 쪽, 가상 사용자는 「많이 보고 적게 고르는」 쪽이었습니다. 수치는 모두 기술통계이고 사람은 20명입니다.</p></section>'+
+    (O?'<section class="exp"><h3>추천에 어떻게 반응했나</h3>'+qa('사람이 고른 쿠폰이 AI 추천 상위 5개 안에 있었나','오프라인 평가처럼, 각 사람이 확정한 쿠폰을 정답으로 두고 확정 직전까지의 기록으로 225개 쿠폰 순위를 다시 매겼습니다. 인기순·무작위와 같은 조건으로 비교했습니다.','사람은 AI 추천을 보고 고르기 때문에 AI 쪽에 유리할 수 있습니다. 그래서 AI 추천 칸이 아니라 직접 둘러보다 산 쿠폰만 정답으로 둔 결과를 주 지표로 봅니다.')+
+      '<div class="kpi"><div><b>'+O.browse.ai.toFixed(2)+'</b><span>직접 둘러보다 산 쿠폰 기준 HR@5 (AI 추천, '+O.browse.n+'명)</span></div><div><b>'+O.browse.pop.toFixed(2)+'</b><span>같은 기준 인기순</span></div><div><b>'+O.sessions_ai+'/'+O.sessions+'</b><span>추천 5칸에서 하나 이상 산 사람</span></div><div><b>'+pr(Hm.slot.explore.buy,0)+'</b><span>사람이 탐색 칸(평소 안 보던 분야)을 고른 비율</span></div></div>'+
+      tbl(['정답 기준','AI 추천','인기순','무작위'],[['직접 둘러보다 산 쿠폰 ('+O.browse.n+'명)',O.browse.ai.toFixed(2),O.browse.pop.toFixed(2),O.browse.rand.toFixed(2)],['설문만으로 매긴 첫 추천 ('+O.survey.n+'명)',O.survey.ai.toFixed(2)+' (수정 전 '+O.survey.ai_old.toFixed(2)+')',O.survey.pop.toFixed(2),O.survey.rand.toFixed(2)]],{num:[1,2,3]})+
       tbl(['집단','탐색 칸 카드','탐색 칸 구매율','고정 칸 카드','고정 칸 구매율'],G.map(function(g){return [g.name.replace('무작위 가상 사용자','무작위').replace('설계 페르소나','페르소나'),n0(g.slot.explore.cards),pr(g.slot.explore.buy),n0(g.slot.fixed.cards),pr(g.slot.fixed.buy)];}),{num:[1,2,3,4]})+
-      '<p class="ci">사람은 탐색 칸 다섯 장 중 한 장꼴(20%)로 골랐습니다. 고정 칸(38%)보다는 낮지만, 평소 안 보던 분야를 보여 줘도 외면하지는 않았다는 뜻입니다. 사람의 구매율이 훨씬 높은 건 상세를 열지 않고 피드에서 바로 담았기 때문이라, 가상 사용자와 수준을 직접 비교하면 안 됩니다.</p></section>'+
-    '<section class="exp"><h3>여기서 배운 것과 한계</h3><ul>'+
-      '<li><b>시뮬레이터를 사람에 맞게 고쳐야 합니다.</b> 가상 사용자는 사람보다 훨씬 많이 보고 적게 샀습니다. 다음 단계는 이번 사람 기록으로 「상세 열기 확률」과 「확정 개수」를 맞추는 것입니다.</li>'+
-      '<li><b>신중한 혜택 탐색가는 지금 규칙으로는 사람에게 거의 나오지 않습니다.</b> 「살펴본 혜택이 고른 수의 4배 이상」이어야 하는데, 사람은 평균 1.2배, 가장 많이 본 사람도 2.7배였습니다. 규칙은 이번에 바꾸지 않았고, 사람 기록이 더 쌓이면 다시 정합니다.</li>'+
-      '<li><b>취향 확고형 쏠림은 노출 편향과 함께 봐야 합니다.</b> 노출 편향 안내가 사람 30%, 설계 페르소나 57%에서 떴습니다.</li>'+
-      '<li><b>사람은 20명입니다.</b> 체험 평가 응답은 4명(평균 4.5점)이라 만족도로 내세우지 않았습니다. 리포트 하단 실제 혜택 카드 클릭은 0건이었습니다. 모두 인과 효과가 아니라 기술통계입니다.</li>'+
+      '<p class="ci">직접 찾아 산 쿠폰 기준으로도 AI 추천 상위 5개에 정답이 든 비율이 인기순의 약 2.8배였습니다. 탐색 칸은 사람이 다섯 장 중 한 장꼴로 골라, 고정 칸(38%)보다는 낮지만 외면하지는 않았습니다. 가상 사용자는 상세를 본 뒤 고르도록 만들어져 구매율 수준을 사람과 직접 비교하지 않습니다. 오프라인 HR@5(0.415)와도 직접 비교할 수 없습니다. 웹에서는 한 사람이 평균 4.5개를 골라 정답이 많고, 설문과 직전 행동이 함께 들어가기 때문입니다.</p></section>':'')+
+    '<section class="exp"><h3>세부 지표</h3>'+tbl(['지표','실사용자','페르소나','무작위'],rows.map(function(r){return [r[0]].concat(G.map(function(g){return r[1](g);}));}),{num:[1,2,3],cls:'tbl-users'})+'</section>'+
+    '<section class="exp"><h3>어떤 유형이 나왔나</h3>'+stack()+
+      '<p class="ci">사람 20명은 7개 유형으로 고르게 퍼졌습니다. 설계 페르소나는 취향 확고형으로, 무작위 가상 사용자는 잠정 판정으로 많이 몰렸습니다. 프리미엄형은 사람 중 2명(10%) 나왔지만 무작위 가상 사용자에서는 없었습니다. 쿠폰 선택이 업종에서 먼저 갈리기 때문에 세 집단 모두 분야 집중형이 많이 나옵니다.</p></section>'+
+    '<section class="exp"><h3>이 차이를 어디에 쓸까</h3><ul>'+
+      '<li><b>시뮬레이터 보정.</b> 사람 기록으로 상세 열기 확률, 확정 개수, 예산 사용 분포를 맞추면 규칙을 바꾸기 전에 효과를 가상 사용자로 미리 가늠할 수 있습니다.</li>'+
+      '<li><b>추천 화면.</b> 사람은 상세를 거의 열지 않고 카드에서 고르므로, 추천 이유를 카드 위에 짧게 보여 주는 쪽이 더 잘 전달됩니다.</li>'+
+      '<li><b>소비 유형 기준.</b> 신중한 혜택 탐색가는 「살펴본 혜택이 고른 수의 4배 이상」이어야 하는데 사람은 평균 1.2배였습니다. 기록이 쌓이면 사람 분포로 기준을 다시 정합니다.</li>'+
+      '<li><b>탐색 칸.</b> 사람도 다섯 장 중 한 장꼴로 골랐으니 유지하고, 데이터가 쌓이면 탐색 비율을 A/B로 조정합니다.</li>'+
+      '<li><b>한계.</b> 사람은 20명이고 체험 평가 응답은 4명(평균 4.5점), 리포트 하단 실제 혜택 카드 클릭은 0건이었습니다. 모두 인과 효과가 아니라 기술통계입니다.</li>'+
     '</ul></section>';
   }});
 
