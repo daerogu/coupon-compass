@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Coupon Compass · 실험실</title>
-<meta name="description" content="숫자 뒤의 근거: 원본 데이터 검증, 23개 평가 설정 비교, 신규 사용자 실험, 피처 제거 실험, 정확도·다양성 추천 방식, 부트스트랩, 재현성, 가상·실제 사용자 비교">
+<meta name="description" content="숫자 뒤의 근거: 원본 데이터 검증, 23개 평가 설정 비교, 신규 사용자 실험, 피처 제거 실험, 정확도·다양성 추천 방식, 부트스트랩, 재현성, 실사용자·가상 사용자 테스트">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
@@ -27,7 +27,7 @@
 <main class="lab-wrap">
   <nav class="lab-tabs" role="tablist" id="tabs"></nav>
   <div id="panes"></div>
-  <p class="ci" style="margin-top:28px">모두 과거 로그로 재현한 오프라인 결과이고, 평가 대상은 그날 무언가를 산 사용자·날짜 단위입니다. 실제 사용자의 구매 전환 효과를 증명한 숫자가 아닙니다. 「가상·실제 사용자」 탭만 배포 사이트의 실제 기록(20명)과 가상 사용자 시뮬레이션을 씁니다.</p>
+  <p class="ci" style="margin-top:28px">01~07 탭은 Ponpare 과거 구매 로그로 재현한 오프라인 결과입니다. 평가 단위는 그날 무언가를 산 사용자·날짜이고, 실제 구매 전환 효과를 증명한 숫자는 아닙니다. 08 「사용자 테스트」 탭은 배포 사이트의 실제 기록(실사용자 20명)과 같은 엔진으로 돌린 가상 사용자로 본 온라인 결과이고, 09 「운영·품질」 탭은 추천 엔진의 속도와 계산 일치 점검입니다.</p>
 </main>
 <footer class="site"><div class="wrap">Coupon Compass · KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · v6.2<br><span class="lognote">서비스 개선과 수업 프로젝트 분석을 위해 이 사이트에서의 선택·클릭을 익명으로 기록해요. 이름·연락처는 받지 않아요.</span></div></footer>
 <script src="data/results.js"></script>
