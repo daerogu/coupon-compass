@@ -29,7 +29,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.bashrc     # Python
 uv python install 3.13
 cd /mnt/c/Users/<이름>/<폴더>/coupon-compass-repro                       # Windows 폴더는 /mnt/c 아래
 uv venv -p 3.13 .venv && source .venv/bin/activate
-pip install -r ml/requirements.txt
+uv pip install -r ml/requirements.txt -r apps/api/requirements.txt
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs
 ```
 `/mnt/c` 아래는 파일 접근이 느리다. 시간이 문제면 `~/coupon-compass-repro`처럼 WSL 홈으로 복사해서 돌린다.
@@ -72,9 +72,11 @@ CC_DATA=/mnt/c/.../ponpare bash ml/run_v4.sh 2>&1 | tee run.log
 ```bash
 python tools/compare_results.py ../coupon-compass-frozen/ml/results ml/results
 python tests/make_cases.py && node tests/parity.test.mjs && pytest -q tests/
-npm install && node tests/flow.test.mjs
+npm ci && node tests/flow.test.mjs
 ```
 `compare_results.py`는 메인 성능표·신경망·신규 사용자·Ablation·웹 정책 표의 최대 차이를 보여 준다. 시드를 고정했으므로 scikit-learn·LightGBM은 대부분 같게 나오고, JAX(NCF·GRU)는 CPU에 따라 소수점 아래가 조금 다를 수 있다. HR 차이 0.5%p 이내면 같은 결과로 본다.
+
+**메인 MLP의 계산 환경 민감도(v6.6 확인)**: 코드·데이터·라이브러리 버전이 같아도 수치 연산 라이브러리(OpenBLAS)가 CPU에 맞춰 고르는 계산 방식에 따라 MLP 학습 결과가 조금 달라진다. 같은 캐시로 계산 방식만 바꿔 다시 학습하면 메인 Feature-MLP는 검증 HR@5 0.413~0.419, 테스트 HR@5 0.413~0.418(보고 값 0.416·0.415)로 0.5%p 안에 들지만, 테스트 「당일 신규 쿠폰」 HR@5는 0.398~0.411(보고 값 0.432)로 더 크게 움직인다. 정답 분모(1,376건)는 같고, 신규 쿠폰과 기존 쿠폰 사이 순위가 바뀌는 사용자-일 수십 건에서 차이가 난다. 보고 수치는 `ml/results/I_userday_results.csv.gz`의 사용자-일 결과로 그대로 다시 집계된다(신규 595/1,376). 단일 시드 1차 MLP·LightGBM·기준 모델은 이 확인에서 소수점 넷째 자리까지 같았다.
 
 ## 7. 재학습 없이 숫자만 확인
 `ml/results/I_userday_results.csv.gz`(사용자-일 × 12개 모델, 62,292행)로 HR@5·NDCG@5·부트스트랩·세그먼트를 다시 계산할 수 있다.

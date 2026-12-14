@@ -8,6 +8,7 @@ run_web_policy.py(웹 정책 W1/W4 검증)와 export_web_model.py(웹 가중치 
 - profile_alpha 0.1: 관심 프로필 결합 비율(profile_blend.py C-val 비교로 고른 값)
 - diversity_lambda 0.02: 다양성 재정렬 강도(실험 B 검증 Trade-off에서 고른 값)
 """
+import ast
 import os
 import pandas as pd
 
@@ -19,7 +20,7 @@ def k0_blend(res_dir=RES):
     p = os.path.join(res_dir, 'C_hybrid_mlp.csv')
     if not os.path.exists(p):
         return {'mlp': 1.0, 'pop_type': 1.0, 'dae': 0.5}   # C-val 결과가 없을 때의 기본값(export_web_model과 동일)
-    h = pd.read_csv(p); w = eval(h[h.k == 0].w.iloc[0])
+    h = pd.read_csv(p); w = ast.literal_eval(h[h.k == 0].w.iloc[0])
     return {'mlp': w[0], 'pop_type': w[1], 'dae': w[2]}
 
 

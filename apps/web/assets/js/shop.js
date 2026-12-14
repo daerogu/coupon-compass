@@ -97,7 +97,7 @@
       '<div class="cat">'+esc(G(c.genre))+(lab?' · '+lab:'')+'</div>'+
       '<h3>'+esc(c.title)+'</h3>'+
       '<div class="pr"><span class="rt">'+c.rate+'%</span><span class="won">'+won(c.disc)+'</span><s>'+won(c.price)+'</s></div>'+
-      (ctx.pct!==undefined?'<div class="share" title="보이는 5개 안에서의 상대 점수예요. 구매 확률은 아니에요."><span>추천 비중 '+ctx.pct+'%</span><span class="b"><i style="width:'+Math.max(3,ctx.pct)+'%"></i></span></div>':'')+
+      (ctx.pct!==undefined?'<div class="share" title="보이는 5개 안에서의 상대 점수예요. 구매 확률은 아니에요."><span>추천 비중 '+(ctx.pct===0?'1% 미만':ctx.pct+'%')+'</span><span class="b"><i style="width:'+Math.max(3,ctx.pct)+'%"></i></span></div>':'')+
       (ctx.surface==='ai_top5'&&!ctx.mini?'<span class="seewhy">추천 이유 보기 ›</span>':'')+
       (ctx.mini?'':'<button class="add'+(inC?' on':'')+'" type="button" data-cart="1"'+(over?' disabled':'')+'>'+(inC?'장바구니 담김 ✓':(over?'예산 초과':'장바구니 담기'))+'</button>')+
       '</article>';
@@ -186,7 +186,7 @@
     if(ex.changed) ui.toast='방금 본 혜택을 반영해 추천을 다시 계산했어요';
     if(!s.baseline) St.set({baseline:r.items.map(function(i){return i.coupon_id;})});
     var pcts=pct100(r.items.map(function(i){return i.display_share;}));
-    var nb=r.n_behavior, sub=failed?'추천 모델을 불러오지 못해 인기순으로 대신 보여 드려요.':r.mode==='k0_blend'?(s.survey?'설문 응답으로 시작한 추천이에요. 둘러본 뒤 「새 추천 보기」를 누르면 나에게 맞춰 바뀌어요.':'아직 정보가 없어 인기 혜택과 비슷한 유형으로 시작했어요.'):'최근 둘러본 혜택 '+nb+'건을 반영했어요. 이미 본 혜택은 아래 「최근 본 혜택」에 모았어요.';
+    var nb=r.n_behavior, sub=failed?'추천 모델을 불러오지 못해 인기순으로 대신 보여 드려요.':r.mode==='k0_blend'?(s.survey?'설문 응답으로 시작한 추천이에요. 둘러본 뒤 「새 추천 보기」를 누르면 나에게 맞춰 바뀌어요.':'아직 정보가 없어 인기 혜택과 비슷한 유형으로 시작했어요.'):'최근 조회·저장 '+nb+'건을 반영했어요. 이미 본 혜택은 아래 「최근 본 혜택」에 모았어요.';
     var top='<section style="display:grid;gap:14px"><div class="sh"><div><h2>'+(failed?'지금 인기 있는 혜택':'지금 나에게 추천하는 혜택')+'</h2><p class="sub">'+sub+'</p></div><span class="tag">'+(failed?'인기순 대체 추천':'AI 맞춤 추천')+'</span></div>'+
       (ui.toast?'<div class="toast"><b>●</b>'+esc(ui.toast)+' <span style="opacity:.7">(NEW·▲ 표시)</span></div>':'')+
       (pending&&!failed?'<div class="refresh"><span><b>둘러본 내용을 반영한 새 추천이 준비됐어요</b><br><span class="muted">지금 보이는 추천은 그대로 두었어요.</span></span><button class="btn" type="button" data-refresh="1">새 추천 보기</button></div>':'')+
@@ -240,11 +240,11 @@
     var change='';
     if(nb>0&&base.length){
       var added=now.filter(function(id){return base.indexOf(id)<0;}).length;
-      change='<div class="chg"><b>처음 추천과 비교</b><p class="muted" style="margin:2px 0 8px">'+(added?'둘러본 행동 '+nb+'건을 반영해 '+added+'개가 새로 들어왔어요.':'행동 '+nb+'건을 반영했지만 추천 혜택은 그대로예요. 순서만 바뀌었을 수 있어요.')+'</p><ol>'+
+      change='<div class="chg"><b>처음 추천과 비교</b><p class="muted" style="margin:2px 0 8px">'+(added?'조회·저장 '+nb+'건을 반영해 '+added+'개가 새로 들어왔어요.':'조회·저장 '+nb+'건을 반영했지만 추천 혜택은 그대로예요. 순서만 바뀌었을 수 있어요.')+'</p><ol>'+
         now.map(function(id,j){var i=base.indexOf(id),tag=i<0?'<span class="mv nw">NEW</span>':((i-j)>0?'<span class="mv up">▲'+(i-j)+'</span>':((i-j)<0?'<span class="mv dn">▼'+(j-i)+'</span>':''));return '<li>'+esc(B[id].title)+' '+tag+'</li>';}).join('')+'</ol></div>';
     }
     return '<details class="why"><summary>왜 이 혜택들인가요?</summary><div class="in">'+
-      '<p class="why1">'+esc(SUM[top])+'</p><p class="muted" style="margin:-4px 0 8px;font-size:13px">다양한 분야를 보여 드리려고 같은 분야는 5칸 중 2칸까지만 넣어요.</p>'+(r.mode==='k0_blend'?'<p class="muted" style="margin:-4px 0 8px;font-size:13px">'+(((S().survey||{}).genres||[]).length?'아직 둘러본 기록이 없어서, 설문에서 고른 관심 분야를 AI 점수에 반영해 시작했어요.':'아직 둘러본 기록이 없어서, AI 점수에 많이 찾는 혜택 정보를 함께 반영해 시작했어요.')+' 둘러본 뒤 새 추천을 받으면 내 행동 중심으로 바뀌어요.</p>':'')+list+change+
+      '<p class="why1">'+esc(SUM[top])+'</p><p class="muted" style="margin:-4px 0 8px;font-size:13px">다양한 분야를 보여 드리려고 같은 분야는 5칸 중 2칸까지만 넣어요. 카드마다 적은 이유는 AI(MLP) 점수에 가장 크게 기여한 조건이고, 최종 순서에는 관심 분야 결합·분야 상한·탐색 칸도 함께 적용돼요.</p>'+(r.mode==='k0_blend'?'<p class="muted" style="margin:-4px 0 8px;font-size:13px">'+(((S().survey||{}).genres||[]).length?'아직 둘러본 기록이 없어서, 설문에서 고른 관심 분야를 AI 점수에 반영해 시작했어요.':'아직 둘러본 기록이 없어서, AI 점수에 많이 찾는 혜택 정보를 함께 반영해 시작했어요.')+' 둘러본 뒤 새 추천을 받으면 내 행동 중심으로 바뀌어요.</p>':'')+list+change+
       '<details class="why sub2"><summary>추천은 어떻게 계산하나요?</summary><div class="in"><p class="muted" style="margin:0">미리 학습해 둔 AI 모델에 지금까지의 설문과 행동을 넣어 점수를 다시 매겨요. 모델을 새로 학습하지는 않아요. 다양한 분야를 보여 드리려고 같은 분야는 5칸 중 2칸까지만 넣고, 다섯 번째 칸은 평소와 다른 혜택을 확률적으로 골라 보여 줘요.</p>'+
       '<p class="muted" style="margin:6px 0 0">카드마다 붙은 이유는 정보를 하나씩 빼 봤을 때 점수가 가장 많이 떨어지는 항목이에요. 점수가 왜 높은지를 보여 줄 뿐, 실제로 살 이유를 뜻하지는 않아요.</p></div></details></div></details>';
   }

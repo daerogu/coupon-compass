@@ -73,6 +73,9 @@ def main():
          'price_cut': {'P1': int(P1), 'P2': int(P2)}, 'k0_blend': k0, 'diversity_lambda': WP['diversity_lambda'], 'profile_alpha': WP['profile_alpha'],
          'mlp': mlps, 'dae': {'coefs': [np.round(w, 6).tolist() for w in c['dae'].coefs_], 'intercepts': [np.round(b, 6).tolist() for b in c['dae'].intercepts_]},
          'catalog': cat}
+    # v6.1·v6.2 서비스 규칙: 오프라인 W4 정책 선정과 별개로 웹에서 쓰는 설정(같은 분야 최대 2칸, 설문 관심 분야 응답 시 MLP·DAE만 결합)
+    M['web_genre_cap'] = 2
+    M['k0_blend_survey'] = {'mlp': 1, 'pop_type': 0, 'dae': 1}
     json.dump(M, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('saved', OUT, os.path.getsize(OUT) // 1024, 'KB', 'k0', k0, 'catalog', len(cat))
     return R

@@ -27,8 +27,9 @@ assert.ok([...d.querySelectorAll('.pc h3')].every(h => !/#\d/.test(h.textContent
 assert.ok(q('.pgrid.top5 .pc .taphint') && q('.pgrid.top5 .pc .seewhy'), '첫 추천 카드에 「눌러서 추천 이유 보기」');
 const top = () => [...d.querySelectorAll('.pgrid.top5 .pc')];
 assert.equal(top().length, 5, 'Top-5 카드 5개');
-const pcts = [...d.querySelectorAll('.pgrid.top5 .share span:first-child')].map(e => +e.textContent.match(/\d+/)[0]);
+const pcts = [...d.querySelectorAll('.pgrid.top5 .share span:first-child')].map(e => /미만/.test(e.textContent) ? 0 : +e.textContent.match(/\d+/)[0]);   // v6.6: 반올림해 0%인 카드는 「1% 미만」으로 표시
 assert.equal(pcts.reduce((a, b) => a + b, 0), 100, '추천 비중 합 100');
+assert.ok([...d.querySelectorAll('.pgrid.top5 .share span:first-child')].every(e => !/비중 0%/.test(e.textContent)), '추천 비중 0% 표시 없음');
 assert.deepEqual(S().baseline, S().exposures[0].coupon_ids, '기준선 = 첫 노출');
 // 같은 Top-5 재렌더 시 노출 중복 없음
 click(q('[data-genre="음식"]')); assert.equal(S().exposures.length, 1, '목록이 같으면 노출 재기록 없음');
