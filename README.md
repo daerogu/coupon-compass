@@ -1,11 +1,27 @@
 # Coupon Compass
 
 신경망 기반 동적 쿠폰 추천과 소비 성향 리포트 서비스
-KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · v6.4 (모델 v4.1)
+KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · v6.6.1 (모델 v4.1)
 
 - 웹: https://coupon-compass-kaist.vercel.app (서비스 소개 → 연구 인사이트 → 서비스 체험 순서로 보면 전체 흐름을 따라가기 쉽다)
 - API: https://coupon-compass-api.onrender.com (`/health`)
 - 기말보고서: 별도 제출본(Word). 아래 「보고서와 코드 대응」으로 보고서의 각 절이 어느 코드와 결과 파일에서 나왔는지 찾을 수 있다.
+
+## 먼저 볼 코드 (모델 구현·평가)
+
+보고서 4장(코드 1·2)과 5장의 결과는 `ml/`에서 나왔다. 웹·API·DB·시뮬레이터는 학습된 가중치로 추천을 계산하고 기록을 쌓는 서비스 코드다.
+
+| 순서 | 파일 | 내용 |
+|---|---|---|
+| 1 | `ml/src/core.py` · `ml/src/expB.py` | 매일 12시 후보·24시간 구매 정답, 34개 피처, 시간순 분할, HR@5·NDCG@5 평가 |
+| 2 | `ml/src/final_main.py` · `ml/src/tune_mlp.py` · `ml/src/negs.py` | Feature-MLP(메인): 음성 표본 1:10, log1p·표준화, (64,32), 5시드 앙상블 |
+| 3 | `ml/src/models_jax.py` · `ml/src/models.py` · `ml/src/hybrid.py` | NCF(GMF·MLP·NeuMF)·GRU(JAX), DAE, BPR-MF, 인기·규칙·콘텐츠·Item-CF·User-CF·LightGBM·Hybrid. 실행은 `run_all_B.py` · `run_jax.py` · `run_usercf.py`, 신규 사용자 실험은 `run_C_mlp.py` |
+| 4 | `ml/run_v4.sh` | 전체 실행 순서(데이터 준비 → 기준 모델 → 신경망 → 신규 사용자 → 추천 방식 → 운영 지표) |
+| 5 | `ml/results/` | 보고서 표·그림의 원 결과 파일(`B_val.csv`·`B_test.csv`·`B_final_ci.csv`·`C2_*`·`E_*`·`F_ops_*` 등) |
+
+- 원본 데이터(Kaggle 「Coupon Purchase Prediction」 CSV)는 용량·이용 조건 때문에 포함하지 않았다. 받는 방법과 실행 명령은 `docs/REPRODUCE.md`에 있다.
+- 원본 없이 확인할 수 있는 것: `pytest`(28개), `node tests/parity.test.mjs`(Python·브라우저 계산 일치 20/20), `node tests/flow.test.mjs`(체험 흐름).
+- 서비스 코드: `apps/web`(브라우저 추천·리포트), `apps/api`(FastAPI, 같은 계산·기록 적재), `supabase/`(DB 스키마), `sim/`(가상 사용자).
 
 ## 보고서와 코드 대응
 
@@ -14,7 +30,7 @@ KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝�
 | 보고서 | 내용 | 코드 | 결과 파일 |
 |---|---|---|---|
 | 3.1~3.4 | 데이터 준비, 시점별 후보·정답, 전처리, 학습·검증·테스트 분할 | `prepare_data.py` · `core.py` · `cctypes.py` · `expB.py` · `dist_compare.py` | `A_split_distribution.csv` |
-| 4.2~4.3, 부록 A.1~A.7 | 모델 구현(Feature-MLP, NCF, DAE, GRU, BPR-MF, LightGBM, 기준 모델), 부정 표본 | `models.py` · `models_jax.py` · `negs.py` · `final_main.py` · `run_all_B.py` · `run_jax.py` · `run_usercf.py` | – |
+| 4.2~4.3, 부록 A.1~A.7 | 모델 구현(Feature-MLP, NCF, DAE, GRU, BPR-MF, LightGBM, 기준 모델), 음성 표본 | `models.py` · `models_jax.py` · `negs.py` · `final_main.py` · `run_all_B.py` · `run_jax.py` · `run_usercf.py` | – |
 | 4.5, 부록 A.9 | 전체 실행 순서 | `ml/run_v4.sh` | `RUN_MANIFEST.json` |
 | 5.2 | 정량 비교(검증으로 선택, 테스트로 평가, 95% 구간) | `run_all_B.py` · `final_main.py` · `run_jax.py` · `run_usercf.py` | `B_val.csv` · `B_test.csv` · `B_final_ci.csv` · `B_jax.csv` · `B_usercf.csv` |
 | 5.3.1 | 기법별 차이와 원인(피처 제거, 희소성) | `run_ablation_mlp.py` · `insights.py` · `lab_extra.py` | `D_mlp_ablation.csv` · `I_sparsity.json` · `I_paired_bootstrap.csv` |
@@ -24,7 +40,7 @@ KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝�
 | 5.4 | 실사용자 테스트, 가상 사용자 비교, 온라인 추천 성능, 첫 추천 실패·개선 사례 | `sim/run.mjs` · `sim/personas.mjs` · `sim/replay_human.mjs` · `supabase/queries/human_check.sql` | `sim/out/` · `apps/web/data/users.js` |
 | 5.6 | 운영 지표(계산 시간, 모델 크기, 메모리, 계산 일치) | `ops_metrics.py` · `tests/` | `F_ops_metrics.csv` · `F_ops_env.json` |
 | 5.7, 부록 A.8 | 웹 추론(브라우저 순전파), 가중치 내보내기 | `export_web_model.py` · `build_web_model_js.py` · `apps/web/assets/js/engine.js` · `apps/api/scorer.py` | `apps/api/model_web.json` · `apps/web/data/model.js` |
-| 부록 B | 소비 유형 판정 규칙 | `apps/web/assets/js/report.js` · `persona.js` | – |
+| (웹) | 소비 성향 리포트의 유형 판정 규칙 | `apps/web/assets/js/report.js` · `persona.js` | – |
 
 결과표 전체는 `docs/RESULTS.md`(자동 생성), 재현 절차는 `docs/REPRODUCE.md`에 있다.
 

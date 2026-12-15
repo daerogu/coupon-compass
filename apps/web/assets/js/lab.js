@@ -103,13 +103,13 @@
     return '<section class="exp"><h3>원본 데이터 점검</h3><div class="kpi">'+kp.map(function(k){return '<div><b>'+k[0]+'</b><span>'+k[1]+'</span></div>';}).join('')+'</div>'+
       '<ul><li>'+esc(L.verify.raw_recount)+'</li><li>'+esc(L.verify.pop_independent)+'</li><li>'+esc(L.verify.integrity)+'</li></ul>'+
       (raw.length?tbl(['원본 파일','행 수','바이트','SHA-256'],raw,{num:[1,2]}):'')+'<p class="ci">원본 CSV는 Kaggle 데이터라 저장소에 넣지 않고, 같은 파일인지 해시로 확인합니다. 점검에 쓴 스크립트는 <code>ml/verify/</code>에 있습니다.</p></section>'+
-    '<section class="exp"><h3>구매는 얼마나 드물고, 학습에서는 어떻게 다뤘나</h3>'+qa('구매 신호가 얼마나 희박한지, 유형으로 묶으면 얼마나 나아지는지','테스트 학습 마감 전 구매로 사용자×쿠폰과 사용자×유형 밀도를 계산하고, 학습 창의 실제 정답 비율과 부정 표본 추출 후 비율을 비교','막대는 로그 눈금이 아니라 실제 비율입니다. 유형으로 묶으면 칸이 80배 이상 진해집니다')+
+    '<section class="exp"><h3>구매는 얼마나 드물고, 학습에서는 어떻게 다뤘나</h3>'+qa('구매 신호가 얼마나 희박한지, 유형으로 묶으면 얼마나 나아지는지','테스트 학습 마감 전 구매로 사용자×쿠폰과 사용자×유형 밀도를 계산하고, 학습 창의 실제 정답 비율과 음성 표본 추출 후 비율을 비교','막대는 로그 눈금이 아니라 실제 비율입니다. 유형으로 묶으면 칸이 80배 이상 진해집니다')+
       hbars([{k:'사용자×쿠폰 구매 밀도',v:SP.density_user_coupon_pct/100,txt:SP.density_user_coupon_pct.toFixed(3)+'%',c:GRAY},{k:'사용자×유형(159) 밀도',v:SP.density_user_type_pct/100,txt:SP.density_user_type_pct.toFixed(2)+'%',c:NAVY},{k:'학습 창 후보 중 정답',v:SP.train_window_pos_rate_pct/100,txt:SP.train_window_pos_rate_pct.toFixed(2)+'%',c:GRAY},{k:'1:10 샘플링 후 양성',v:SP.sampled_pos_rate_pct/100,txt:SP.sampled_pos_rate_pct.toFixed(2)+'%',c:GOLD}],{max:0.1})+
-      '<div class="slider"><div class="ctrl">부정 표본 비율 '+seg('negR',[['5','1:5'],['10','1:10 (채택)'],['20','1:20']],'10')+' '+TAG.ex+'</div><div id="negOut"></div></div>'+
+      '<div class="slider"><div class="ctrl">음성 표본 비율 '+seg('negR',[['5','1:5'],['10','1:10 (채택)'],['20','1:20']],'10')+' '+TAG.ex+'</div><div id="negOut"></div></div>'+
       '<p class="ci">평가는 샘플링 없이 실제 비율(검증 '+pr(va.pos_rate,2)+', 테스트 '+pr(te.pos_rate,2)+')을 그대로 씁니다. SMOTE처럼 없는 사용자-쿠폰 조합을 만들지 않은 건, 판매기간·지역·장르의 실제 관계가 깨지기 때문입니다. 1:5·1:10·1:20 비교는 v3 튜닝에서 했고 v4에서 다시 탐색하지는 않았습니다.</p></section>'+
     '<section class="exp"><h3>못 본 것인지, 보고도 안 산 것인지: 노출 편향 '+'<span class="tag t-des">데이터 한계</span>'+'</h3>'+qa('안 산 쿠폰을 어떻게 읽어야 하나','과거 Ponpare 로그와 우리 웹 로그에서 각각 무엇을 알 수 있는지 나란히 비교','과거 데이터로는 「못 봄」과 「보고도 안 삼」을 나눌 수 없어 HR은 관측된 구매 예측 성능일 뿐입니다')+
       tbl(['사용자 반응','과거 Ponpare','우리 웹 로그'],[['추천 목록에 들어갔는지','알 수 없음','기록함(request_id)'],['몇 번째로 보였는지','알 수 없음','기록함(rank)'],['어떤 추천 방식·확률로 뽑혔는지','알 수 없음','기록함(추천 방식, base_softmax_prob, conditional_selection_prob)'],['상세 조회','있음','있음'],['보였는데 안 누름','구분 불가','목록 기준으로 구분 가능(실제 화면 노출은 DB 단계에서 IntersectionObserver로 보완)'],['구매','있음(실제 결제)','모의구매로 대체'],['싫다고 직접 표시','없음','없음(별도 기능 필요)']])+
-      '<ul><li><b>학습에 미치는 영향</b>: 과거 구매에는 당시 플랫폼이 무엇을 보여 줬는지가 섞여 있습니다(노출 편향). 그래서 미구매를 「싫음」으로 단정하지 않고, 다음 24시간 구매 예측을 위해 일부만 부정 표본으로 씁니다. 이것이 노출 편향을 없애 주지는 않습니다.</li>'+
+      '<ul><li><b>학습에 미치는 영향</b>: 과거 구매에는 당시 플랫폼이 무엇을 보여 줬는지가 섞여 있습니다(노출 편향). 그래서 미구매를 「싫음」으로 단정하지 않고, 다음 24시간 구매 예측을 위해 일부만 음성 표본으로 씁니다. 이것이 노출 편향을 없애 주지는 않습니다.</li>'+
       '<li><b>평가에 미치는 영향</b>: HR은 과거에 노출돼 팔린 쿠폰을 맞히면 점수가 오릅니다. 관측된 구매 기록에 없는 새 혜택의 효용은 HR로 잴 수 없으므로, 그런 쿠폰을 내미는 탐색 칸의 가치는 과소평가될 수 있습니다. 「추천 4개+탐색 1개」의 HR 손실 일부는 이렇게 읽을 수 있고, 탐색의 실제 가치는 온라인에서만 잴 수 있습니다.</li>'+
       '<li><b>그래서 웹에 남기는 것</b>: 노출·행동을 연결하고 탐색 칸의 실제 선택 확률을 함께 기록합니다. 그래서 탐색 칸에 한정한 역확률 가중(IPS) 평가와 무작위 배정 A/B 테스트로 넓힐 수 있습니다. 상위 4개는 확률 없이 고정되므로 이 기록만으로 아무 추천 방식이나 평가할 수는 없습니다. 아직 실행하지 않은 계획이고, 우리 웹 로그에도 우리 모델의 노출 편향이 생긴다는 점은 같습니다.</li></ul></section>'+
     '<section class="exp"><h3>구간마다 무엇이 달라졌나</h3>'+tbl(['구간','사용자','판매 중 쿠폰','구매','평가 사용자·날짜 단위','일평균 후보','정답 비율','기간 중 판매 시작 쿠폰 구매 비율'],R.split.map(function(s){return [esc(s.split),n0(s.users),n0(s.coupons_on_sale),n0(s.purchases),s.user_days?n0(s.user_days):'-',s.cand_per_day?Math.round(s.cand_per_day):'-',s.pos_rate?pr(s.pos_rate,2):'-',pr(s.new_coupon_buy_ratio,1)];}),{num:[1,2,3,4,5,6,7]})+stack+
@@ -117,7 +117,7 @@
     '<section class="exp"><h3>쿠폰 유형에도 미래 정보가 섞이지 않게 했다 '+TAG.des+'</h3>'+tbl(['실험','학습 마감','가격 25%','50%','75%','유형 수'],L.types_regime.map(function(r){return [esc(r.regime),esc(r.cutoff.slice(0,16)),n0(r.p25)+'엔',n0(r.p50)+'엔',n0(r.p75)+'엔',r.n_types];}),{num:[2,3,4,5]})+
       '<p>쿠폰 유형은 장르×가격 4구간×할인율 4구간으로 나눕니다. 칸마다 학습 구매가 30건 이상이면 그대로 쓰고, 모자라면 장르×가격, 그래도 모자라면 장르 하나로 합칩니다(30건은 설계 가정).</p><p>구간 경계와 30건 판정에는 학습 마감 전 데이터만 씁니다. 그래서 실험마다 유형 수가 조금 다릅니다(신규 사용자 실험 154개, 메인 실험·웹 159개). 마감 뒤에 처음 나온 쿠폰은 학습 구매가 없으니 장르 유형으로 들어가고, 미래 데이터 때문에 새 유형이 생기지는 않습니다. 콘텐츠·규칙 모델의 가격 구간은 이와 별도로 2012-05-01 이전 쿠폰 기준으로 고정했습니다.</p></section>';
   },after:function(){
-    function neg(r){var p=SP.train_window_pos_val,n=p*r;$('#negOut').innerHTML='<div class="kpi"><div><b>'+n0(p)+'</b><span>양성(검증용 학습 창 실제 정답)</span></div><div><b>'+n0(n)+'</b><span>부정 표본</span></div><div><b>'+n0(p+n)+'</b><span>시드당 학습 표본</span></div><div><b>'+(100/(r+1)).toFixed(2)+'%</b><span>양성 비율</span></div></div>';}
+    function neg(r){var p=SP.train_window_pos_val,n=p*r;$('#negOut').innerHTML='<div class="kpi"><div><b>'+n0(p)+'</b><span>양성(검증용 학습 창 실제 정답)</span></div><div><b>'+n0(n)+'</b><span>음성 표본</span></div><div><b>'+n0(p+n)+'</b><span>시드당 학습 표본</span></div><div><b>'+(100/(r+1)).toFixed(2)+'%</b><span>양성 비율</span></div></div>';}
     neg(10); onSeg('negR',function(v){neg(+v);});
   }});
 
@@ -125,7 +125,7 @@
   var FAM={all:'전체',nn:'신경망',base:'기준·비교'};
   panes.push({id:'model',t:'모델 비교',h:'어떤 모델이 왜 이겼나',p:'21개 기법을 23개 설정으로 같은 날짜·후보·정답에서 채점했습니다. 검증과 테스트를 나란히 놓고, 쪼개 봤을 때 어디서 차이가 나는지 확인합니다.',html:function(){
     var ox=function(m){return L.outlier.filter(function(x){return x.model===m;})[0];}, od=ox('MLP−LightGBM 차이(제외 후)');
-    return '<section class="exp"><h3>검증 → 테스트, 23개 평가 설정</h3>'+qa('검증에서 고른 모델이 테스트에서도 버티는가','모델마다 검증(●회색)과 테스트(●남색, 메인은 골드) 점을 잇습니다. 선이 초록이면 테스트가 더 높고 빨강이면 낮습니다','학습 데이터 성능은 부정 표본을 일부만 뽑은 조건이라 비교에서 뺐습니다. 일반화는 검증 ↔ 테스트로 봅니다')+
+    return '<section class="exp"><h3>검증 → 테스트, 23개 평가 설정</h3>'+qa('검증에서 고른 모델이 테스트에서도 버티는가','모델마다 검증(●회색)과 테스트(●남색, 메인은 골드) 점을 잇습니다. 선이 초록이면 테스트가 더 높고 빨강이면 낮습니다','학습 데이터 성능은 음성 표본을 일부만 뽑은 조건이라 비교에서 뺐습니다. 일반화는 검증 ↔ 테스트로 봅니다')+
       '<div class="ctrl">'+seg('mMet',[['HR5','HR@5'],['NDCG5','NDCG@5'],['discHR5','안 본 쿠폰 적중률'],['HR5_new','당일 신규 쿠폰 정답 적중률']],'HR5')+seg('mFam',[['all','전체'],['nn','신경망'],['base','기준·비교']],'all')+'</div><div id="mChart"></div>'+
       '<p class="ci">메인 MLP는 검증 NDCG@5 0.310 기준으로 골랐습니다 '+TAG.exp+'. 처음 만든 MLP와 LightGBM은 테스트에서 더 높았지만 테스트를 보고 바꾸지 않았습니다. LightGBM은 튜닝하지 않은 고정 설정이고, NCF·GRU는 단일 시드입니다. 모델마다 학습 목표·기간·튜닝 정도가 달라서 구조 자체의 우열을 증명하는 비교는 아닙니다.</p></section>'+
     '<section class="exp"><h3>테스트 차이는 어디서 났나: 극단값 쿠폰 하나 '+TAG.post+'</h3>'+tbl(['모델','테스트 전체','그 쿠폰이 정답인 날 제외'],L.outlier.filter(function(x){return x.model.indexOf('차이')<0;}).map(function(x){return [esc(x.model),pc(x.HR5_all),pc(x.HR5_excl)];}),{num:[1,2],hl:function(r){return /메인/.test(r[0]);}})+
@@ -263,28 +263,28 @@
   }});
 
   /* ===== 8 Engineering ===== */
-  /* v6.2 사용자 테스트: 실사용자 20명과 가상 사용자 200명(설계 페르소나 100·무작위 100)이 같은 추천에 어떻게 반응했는지 */
+  /* v6.2 사용자 테스트: 실사용자 20세션과 가상 사용자 200명(설계 페르소나 100·무작위 100)이 같은 추천에 어떻게 반응했는지 */
   var U=window.CC_USERS;
-  if(U) panes.push({id:'users',t:'사용자 테스트',h:'실사용자와 가상 사용자는 추천에 어떻게 반응했나',p:'배포 사이트를 실제로 쓴 20명과, 같은 추천·리포트 엔진으로 돌린 가상 사용자 200명(설계 페르소나 100명, 무작위 100명)이 같은 추천을 받고 어떻게 움직였는지 정리했습니다.',html:function(){
+  if(U) panes.push({id:'users',t:'사용자 테스트',h:'실사용자와 가상 사용자는 추천에 어떻게 반응했나',p:'배포 사이트에서 리포트까지 마친 실사용자 20세션과, 같은 추천·리포트 엔진으로 돌린 가상 사용자 200명(설계 페르소나 100명, 무작위 100명)이 같은 추천을 받고 어떻게 움직였는지 정리했습니다.',html:function(){
     var G=U.groups, H=G[0], TN={focus:'취향 확고형',hunter:'알뜰한 혜택 탐험가',smart:'스마트 실속 소비자',planner:'계획적인 혜택 전략가',discover:'새로운 취향 발견자',premium:'프리미엄 경험 추구자',careful:'신중한 혜택 탐색가',balanced:'균형 잡힌 소비자',prov:'잠정(판정 보류)'};
     var TC={focus:'#E8A317',discover:'#2E9E8F',hunter:'#D93A3A',premium:'#7A5AF8',smart:'#3E8FC6',careful:'#5A6679',planner:'#4A6FA5',balanced:'#8A9A5B',prov:'#CBD5E1'};
     var ORD=['focus','hunter','smart','planner','discover','premium','careful','balanced','prov'];
     function stack(){ /* 모바일에서도 읽히도록 SVG 대신 가로 막대(HTML) */
       return '<div class="ustack">'+G.map(function(gr){var tot=gr.done;
-        return '<div class="ustack-row"><p>'+esc(gr.name)+' <span>'+gr.done+'명</span></p><div class="ustack-bar">'+ORD.filter(function(k){return gr.mix[k];}).map(function(k){var v=gr.mix[k]/tot;
-          return '<i style="width:'+(100*v).toFixed(2)+'%;background:'+TC[k]+';color:'+(k==='prov'?NAVY:'#fff')+'" title="'+esc(TN[k])+' '+gr.mix[k]+'명 ('+pr(v,0)+')">'+(v>=0.09?Math.round(100*v)+'%':'')+'</i>';}).join('')+'</div></div>';}).join('')+'</div>'+
+        return '<div class="ustack-row"><p>'+esc(gr.name)+' <span>'+gr.done+(gr===H?'세션':'명')+'</span></p><div class="ustack-bar">'+ORD.filter(function(k){return gr.mix[k];}).map(function(k){var v=gr.mix[k]/tot;
+          return '<i style="width:'+(100*v).toFixed(2)+'%;background:'+TC[k]+';color:'+(k==='prov'?NAVY:'#fff')+'" title="'+esc(TN[k])+' '+gr.mix[k]+(gr===H?'세션':'명')+' ('+pr(v,0)+')">'+(v>=0.09?Math.round(100*v)+'%':'')+'</i>';}).join('')+'</div></div>';}).join('')+'</div>'+
         '<div class="lab-legend">'+ORD.map(function(k){return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+TC[k]+';margin-right:4px"></i>'+esc(TN[k])+'</span>';}).join('')+'</div>';}
     var rows=[['리포트까지 마친 비율',function(g){return g.done+'/'+g.n;}],['설문 응답',function(g){return g.survey+'/'+g.n;}],['상세 열어 본 횟수(1인)',function(g){return g.views.toFixed(1);}],['관심 혜택 담기(1인)',function(g){return g.saves.toFixed(1);}],
       ['받아 본 추천 목록 수(1인)',function(g){return g.lists.toFixed(1);}],['확정한 혜택 수(1인)',function(g){return g.items.toFixed(1);}],['가상 예산 사용',function(g){return pr(g.budget,0);}],['살펴본 혜택 ÷ 고른 혜택',function(g){return g.explore_ratio.toFixed(1)+'배';}],['잠정 판정',function(g){return pr(g.prov,0);}],['노출 편향 안내가 뜬 비율',function(g){return pr(g.bias,0);}]];
     var O=U.online, Hm=G[0], Pe=G[1], Ra=G[2];
     function card(name,n,head,items,c){return '<div style="border:1px solid #DDE3EA;border-top:4px solid '+c+';border-radius:14px;padding:16px 18px;background:#fff"><p style="margin:0;font-size:13px;color:#5A6679">'+esc(name)+' · '+n+'</p><p style="margin:6px 0 10px;font-weight:700;font-size:17px;line-height:1.4">'+esc(head)+'</p><ul style="margin:0;padding-left:18px">'+items.map(function(x){return '<li style="margin:5px 0">'+x+'</li>';}).join('')+'</ul></div>';}
     return '<section class="exp"><h3>누구를 비교했나</h3><div class="kpi">'+
-      '<div><b>20명</b><span>실사용자. 12/13 0시 이후 배포 사이트에서 리포트까지 본 사람</span></div>'+
+      '<div><b>20세션</b><span>실사용자 세션(설문 응답 14·건너뛰기 6). 12/13 0시 이후 배포 사이트에서 리포트까지 본 익명 세션</span></div>'+
       '<div><b>100명</b><span>설계 페르소나. 나이·상황·관심 분야를 정한 30명을 원형으로, 성향만 조금씩 바꾼 변형 70명</span></div>'+
       '<div><b>100명</b><span>무작위 가상 사용자. 성향을 무작위로 뽑은 본 실험과 같은 방식</span></div>'+
       '<div><b>같은 엔진</b><span>세 집단 모두 웹과 같은 추천·소비 성향 규칙(persona-v4.3.1)</span></div></div></section>'+
     '<section class="exp"><h3>세 집단은 이렇게 달랐다</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">'+
-      card('실사용자',Hm.done+'명','추천 피드에서 바로 고르고, 많이 담았다',[
+      card('실사용자',Hm.done+'세션','추천 피드에서 바로 고르고, 많이 담았다',[
         '상세는 1인 <b>'+Hm.views.toFixed(1)+'회</b>만 열고 카드에서 바로 담음',
         '확정 <b>'+Hm.items.toFixed(1)+'개</b>, 가상 예산 <b>'+pr(Hm.budget,0)+'</b> 사용',
         (O?'산 쿠폰 '+O.purchases+'개 중 <b>'+Math.round(100*O.from_ai/O.purchases)+'%</b>가 AI 추천 5칸에서':''),
@@ -299,7 +299,7 @@
         '확정 <b>'+Ra.items.toFixed(1)+'개</b>, 가상 예산 <b>'+pr(Ra.budget,0)+'</b> 사용',
         '잠정 판정 <b>'+pr(Ra.prov,0)+'</b>로 가장 많음',
         '알뜰한 혜택 탐험가 <b>'+pr(Ra.mix.hunter/Ra.done,0)+'</b>, 프리미엄형은 0명'],'#4A6FA5')+
-      '</div><p class="ci">같은 추천을 받아도 사람은 「보고 바로 고르는」 쪽, 가상 사용자는 「많이 보고 적게 고르는」 쪽이었습니다. 수치는 모두 기술통계이고 사람은 20명입니다.</p></section>'+
+      '</div><p class="ci">같은 추천을 받아도 사람은 「보고 바로 고르는」 쪽, 가상 사용자는 「많이 보고 적게 고르는」 쪽이었습니다. 수치는 모두 기술통계이고 실사용자는 20세션입니다.</p></section>'+
     (O?'<section class="exp"><h3>추천에 어떻게 반응했나</h3>'+qa('사람이 고른 쿠폰이 AI 추천 상위 5개 안에 있었나','오프라인 평가처럼, 각 사람이 확정한 쿠폰을 정답으로 두고 확정 직전까지의 기록으로 225개 쿠폰 순위를 다시 매겼습니다. 인기순·무작위와 같은 조건으로 비교했습니다.','사람은 AI 추천을 보고 고르기 때문에 AI 쪽에 유리할 수 있습니다. 그래서 AI 추천 5칸 밖에서 산 쿠폰만 정답으로 둔 결과를 주 지표로 봅니다.')+
       '<div class="kpi"><div><b>'+O.browse.ai.toFixed(2)+'</b><span>추천 5칸 밖에서 산 쿠폰 기준 HR@5 (AI 추천, '+O.browse.n+'세션)</span></div><div><b>'+O.browse.pop.toFixed(2)+'</b><span>같은 기준 인기순</span></div><div><b>'+O.sessions_ai+'/'+O.sessions+'</b><span>추천 5칸에서 하나 이상 산 사람</span></div><div><b>'+pr(Hm.slot.explore.buy,0)+'</b><span>사람이 탐색 칸(평소 안 보던 분야)을 고른 비율</span></div></div>'+
       tbl(['정답 기준','AI 추천','인기순','무작위'],[['추천 5칸 밖에서 산 쿠폰 ('+O.browse.n+'세션)',O.browse.ai.toFixed(2),O.browse.pop.toFixed(2),O.browse.rand.toFixed(2)],['행동 이력 없는 첫 추천 ('+O.survey.n+'세션: 설문 14·건너뛰기 6)',O.survey.ai.toFixed(2)+' (수정 전 '+O.survey.ai_old.toFixed(2)+')',O.survey.pop.toFixed(2),O.survey.rand.toFixed(2)]],{num:[1,2,3]})+
@@ -307,13 +307,13 @@
       '<p class="ci">추천 5칸 밖에서 산 쿠폰 기준으로도 AI 추천 상위 5개에 정답이 든 비율이 인기순의 약 2.8배였습니다. 다만 확정 전 조회·저장이 AI 순위에 반영되고 전체 혜택 목록도 AI 점수순으로 정렬돼, 추천 노출의 영향을 완전히 떼어 낼 수는 없습니다. 탐색 칸은 사람이 다섯 장 중 한 장꼴로 골라, 고정 칸(38%)보다는 낮지만 외면하지는 않았습니다. 가상 사용자는 상세를 본 뒤 고르도록 만들어져 구매율 수준을 사람과 직접 비교하지 않습니다. 오프라인 HR@5(0.415)와도 직접 비교할 수 없습니다. 과거 로그의 구매는 우리 추천을 보지 않고 일어났지만, 웹에서는 추천 화면에 보인 쿠폰 안에서 고르므로 추천이 정답에 영향을 줍니다. 한 사람이 평균 4.5개를 골라 정답이 많고, 설문과 직전 행동이 함께 들어간다는 점도 다릅니다.</p><p class="ci">행동 이력 없는 첫 추천이 0.75에서 0.95로 오른 것은 테스트 중 찾은 문제를 고친 결과입니다(20세션, 설문 응답 14·건너뛰기 6). 설문에서 레슨을 골랐는데 첫 추천 다섯 장에 레슨이 하나도 없어, 설문으로 분야를 고르면 첫 추천에서 사용자와 무관한 유형 인기를 빼도록 바꿨습니다. 같은 표본을 보고 규칙을 고쳤으므로 새 사용자에게도 같은 효과가 나는지는 추가 확인이 필요합니다.</p></section>':'')+
     '<section class="exp"><h3>세부 지표</h3>'+tbl(['지표','실사용자','페르소나','무작위'],rows.map(function(r){return [r[0]].concat(G.map(function(g){return r[1](g);}));}),{num:[1,2,3],cls:'tbl-users'})+'</section>'+
     '<section class="exp"><h3>어떤 유형이 나왔나</h3>'+stack()+
-      '<p class="ci">사람 20명은 7개 유형으로 고르게 퍼졌습니다. 설계 페르소나는 취향 확고형으로, 무작위 가상 사용자는 잠정 판정으로 많이 몰렸습니다. 프리미엄형은 사람 중 2명(10%) 나왔지만 무작위 가상 사용자에서는 없었습니다. 쿠폰 선택이 업종에서 먼저 갈리기 때문에 세 집단 모두 분야 집중형이 많이 나옵니다.</p></section>'+
+      '<p class="ci">실사용자 20세션은 7개 유형으로 고르게 퍼졌습니다. 설계 페르소나는 취향 확고형으로, 무작위 가상 사용자는 잠정 판정으로 많이 몰렸습니다. 프리미엄형은 사람 중 2명(10%) 나왔지만 무작위 가상 사용자에서는 없었습니다. 쿠폰 선택이 업종에서 먼저 갈리기 때문에 세 집단 모두 분야 집중형이 많이 나옵니다.</p></section>'+
     '<section class="exp"><h3>이 차이를 어디에 쓸까</h3><ul>'+
       '<li><b>시뮬레이터 보정.</b> 사람 기록으로 상세 열기 확률, 확정 개수, 예산 사용 분포를 맞추면 규칙을 바꾸기 전에 효과를 가상 사용자로 미리 가늠할 수 있습니다.</li>'+
       '<li><b>추천 화면.</b> 사람은 상세를 거의 열지 않고 카드에서 고르므로, 추천 이유를 카드 위에 짧게 보여 주는 쪽이 더 잘 전달됩니다.</li>'+
       '<li><b>소비 유형 기준.</b> 신중한 혜택 탐색가는 「살펴본 혜택이 고른 수의 4배 이상」이어야 하는데 사람은 평균 1.2배였습니다. 기록이 쌓이면 사람 분포로 기준을 다시 정합니다.</li>'+
       '<li><b>탐색 칸.</b> 사람도 다섯 장 중 한 장꼴로 골랐으니 유지하고, 데이터가 쌓이면 탐색 비율을 A/B로 조정합니다.</li>'+
-      '<li><b>한계.</b> 사람은 20명이고 체험 평가 응답은 4명(평균 4.5점), 리포트 하단 실제 혜택 카드 클릭은 0건이었습니다. 모두 인과 효과가 아니라 기술통계입니다.</li>'+
+      '<li><b>한계.</b> 실사용자는 20세션이고 체험 평가 응답은 4건(평균 4.5점), 리포트 하단 실제 혜택 카드 클릭은 0건이었습니다. 모두 인과 효과가 아니라 기술통계입니다.</li>'+
     '</ul></section>';
   }});
 
@@ -329,7 +329,7 @@
         ['v4.3 이후 모델 파일','바뀌지 않음(해시 비교)','문장·분석을 고치는 동안 모델·가중치·추천 방식은 바뀌지 않음']])+'</section>'+
     '<section class="exp"><h3>운영 상황별 대응 방안</h3>'+tbl(['상황','현재 구현','향후 계획'],[
         ['데이터·모델 갱신','고정 카탈로그(2012-06-18), 재학습·내보내기 스크립트','카탈로그·인기는 매일, MLP는 주 1회 재학습. 검증 HR −0.02 초과 시 배포 보류·이전 모델 복귀'],
-        ['데이터 축적 후 고도화','노출·반응 로그 DB 적재(추천 요청 ID로 연결), 실사용자 20명 수집','설계값(저장·설문 가중치) 재추정, 탐색 칸 IPS·A/B로 온라인 효과 검증, 체험 평가 3문항 분석. 모의구매는 학습과 분리'],
+        ['데이터 축적 후 고도화','노출·반응 로그 DB 적재(추천 요청 ID로 연결), 실사용자 20세션 수집','설계값(저장·설문 가중치) 재추정, 탐색 칸 IPS·A/B로 온라인 효과 검증, 체험 평가 3문항 분석. 모의구매는 학습과 분리'],
         ['신규 사용자·쿠폰','행동 0건 결합(설문 분야가 있으면 MLP·DAE) → 1건부터 MLP + 관심 프로필. 쿠폰은 속성으로 즉시 점수','실제 로그로 결합 비율 재검증, 실시간 카탈로그 연동'],
         ['데이터 부족','인기·유형 기반 시작, 후보 5개 미만 시 있는 만큼, 희소 장르 「더 보기」','체험 평가로 대응 방식 점검'],
         ['품질 점검','Python·JS 일치 20개, 단위·API 테스트 28개, 흐름 테스트','피처 분포·지연·오류율 일별 감시, Coverage·탐색 반응률 주간 점검'],
