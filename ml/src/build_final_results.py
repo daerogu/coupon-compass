@@ -111,6 +111,7 @@ ops = {"latency_median_ms": [r4(F["중앙_ms"].min()), r4(F["중앙_ms"].max())]
 
 CASE_F, CASE_S = rj("CASE_failure_coupon.json"), rj("CASE_success_example.json")
 CASE_FU = rj("CASE_failure_userday.json") if os.path.exists(os.path.join(R, "CASE_failure_userday.json")) else None
+if CASE_FU is not None and CASE_FU.get("found") is False: CASE_FU = None  # 사례 없음(case_userday.py) → 웹에 싣지 않음
 V34 = rd("V3_V4_compare.csv")
 v3v4 = [{"model": r.model, "metric": r.metric, "HR5_v3": r4(r.HR5_v3), "HR5_v4": r4(r.HR5_v4), "dHR5": r4(r.dHR5)} for _, r in V34.iterrows()]
 

@@ -52,7 +52,7 @@ CC_DATA=/mnt/c/.../ponpare bash ml/run_v4.sh 2>&1 | tee run.log
 | C 신규 사용자 | run_C·run_C_mlp·discovery·c_seeds·profile_blend·expC2 | C_*.csv, C2_common_*.csv |
 | D Ablation | run_ablation_mlp.py | D_mlp_ablation.csv |
 | E 정책 | run_policy.py, run_web_policy.py | E_*.csv, E_web_selected.json |
-| 사례 | case_study.py | CASE_*.json |
+| 사례 | case_study.py · case_userday.py | CASE_*.json |
 | 웹 가중치 | export_web_model.py, build_web_model_js.py | apps/api/model_web.json, apps/web/data/model.js |
 | F 운영 지표 | ops_metrics.py | F_ops_metrics.csv, F_ops_env.json |
 | 사후 분석 | insights.py, lab_extra.py, usercf_zero.py | I_*.csv, I_userday_results.csv.gz |

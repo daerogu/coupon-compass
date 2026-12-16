@@ -332,7 +332,7 @@ ul{margin:6px 0;padding-left:1.2em}
       <tr><td>12주차 · GRU 순차 추천</td><td><code>models_jax.py</code> gru_run·train_gru</td><td>유형 시퀀스로 다음 유형 예측, 순서를 섞은 대조군과 비교. JAX로 게이트를 직접 구현</td></tr>
       <tr><td>13주차 · Attention ≠ 인과, 미래 정보 차단</td><td>추천 이유 산출, 모든 특징의 시점 제한</td><td>SASRec·BERT4Rec은 구현하지 않음(순서 이득이 작아 근거 부족)</td></tr>
       <tr><td>14주차 · Context-Aware(Concatenation), Context Ablation·Slice, BPR</td><td><code>models.py</code> features, <code>run_ablation_mlp.py</code>, 실험실 세그먼트 분석</td><td>ID 임베딩 없이 속성·상황 특징만 이어 붙임(짧은 쿠폰 수명 때문). 묶음을 빼고 다시 학습하는 방식의 Ablation, 날짜·장르·지역 결측별 성능</td></tr>
-      <tr><td>교수님 피드백 · Top-k 대신 확률 분포로 노출</td><td><code>policies.py</code>, 웹 <code>engine.js</code></td><td>상위 4개 고정 + 1칸 확률 추출(W4). 장르 탐색 보너스(P4)는 피드백을 참고한 자체 정책이고 웹에서는 0으로 골라짐</td></tr>
+      <tr><td>강의 내용 반영 · Top-k 대신 확률 분포로 노출</td><td><code>policies.py</code>, 웹 <code>engine.js</code></td><td>상위 4개 고정 + 1칸 확률 추출(W4). 장르 탐색 보너스(P4)는 강의 내용을 참고한 자체 정책이고 웹에서는 0으로 골라짐</td></tr>
     </tbody></table></div>
 <h3>수업 PyTorch 실습과 우리 구현의 대응</h3>
 <p>작업 환경에 PyTorch가 없어 이미 설치된 scikit-learn(MLP·DAE)과 JAX(NCF·GRU)로 구현했습니다. 학습 원리는 같고 이름만 다릅니다.</p>
@@ -349,7 +349,7 @@ ul{margin:6px 0;padding-left:1.2em}
 <p class="muted">SASRec·BERT4Rec(13주차)은 구현하지 않았습니다. 세션 길이 중앙값이 2이고, GRU 실험에서 순서 정보의 이득이 최근성에 그쳐 같은 데이터에서 큰 차이를 기대하기 어렵다고 판단했습니다. 순서를 섞은 대조군은 학습·추론 입력 순서를 함께 바꾼 비교라 순서의 인과 효과를 완전히 분리한 실험은 아닙니다.</p>
 
 <h2 id="s14">13. 확률 탐색 정책</h2>
-<p>교수님 피드백(Top-k 고정보다 확률 분포로 노출해야 하위 콘텐츠도 보임, 처음엔 여러 시도를 하게 하고 경험이 쌓이면 가치 기준으로)을 참고해 정책을 만들었습니다. P4의 장르 탐색 보너스는 피드백의 수식을 그대로 옮긴 것이 아니라 UCB 형태를 응용한 자체 정책이며, 웹 W4에서는 λe=0이 골라져 쓰이지 않습니다. 점수 s는 순위 백분위를 logit으로 바꿔 씁니다.</p>
+<p>강의에서 소개된 확률분포 기반 추천(Top-k 고정보다 확률 분포로 노출해야 하위 콘텐츠도 보임, 처음엔 여러 시도를 하게 하고 경험이 쌓이면 가치 기준으로)을 참고해 정책을 만들었습니다. P4의 장르 탐색 보너스는 강의 내용의 수식을 그대로 옮긴 것이 아니라 UCB 형태를 응용한 자체 정책이며, 웹 W4에서는 λe=0이 골라져 쓰이지 않습니다. 점수 s는 순위 백분위를 logit으로 바꿔 씁니다.</p>
 <div class="tbl"><table>
 <thead><tr><th>정책</th><th>규칙</th><th>후보 파라미터(검증 격자)</th></tr></thead><tbody>
 <tr><td>P1</td><td>점수 상위 5개 고정</td><td>-</td></tr>

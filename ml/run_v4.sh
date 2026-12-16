@@ -21,6 +21,7 @@ python ../src/run_ablation_mlp.py    # 실험 D: Feature-MLP context ablation (�
 python ../src/run_policy.py          # 실험 E: 추천 정책 A/B/C (신규)
 python ../src/run_web_policy.py      # 실험 E-web: 웹 실제 점수 기준 W1/W4 모드별 선정 (결합 설정은 web_params.py, model_web.json 불필요)
 python ../src/case_study.py          # 성공·실패 사례 (v4.1)
+python ../src/case_userday.py        # 실패 사례 사용자 하루(그림 12, v4.7)
 python ../src/export_web_model.py ../../apps/api/model_web.json && python ../src/build_web_model_js.py   # v4 가중치·선정 정책 → 웹
 python ../src/ops_metrics.py         # 실험 F: 운영 지표 (웹 모델 기준)
 python ../src/insights.py            # v4.3·v4.4 사후 분석(재학습 없음, 클러스터 부트스트랩·신규 정답 적중률 포함)

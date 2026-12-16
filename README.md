@@ -1,7 +1,7 @@
 # Coupon Compass
 
 신경망 기반 동적 쿠폰 추천과 소비 성향 리포트 서비스
-KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · v6.6.1 (모델 v4.1)
+KAIST 디지털금융MBA 「인공지능과 추천시스템」 기말 프로젝트 · v7.0 (모델 v4.1)
 
 - 웹: https://coupon-compass-kaist.vercel.app (서비스 소개 → 연구 인사이트 → 서비스 체험 순서로 보면 전체 흐름을 따라가기 쉽다)
 - API: https://coupon-compass-api.onrender.com (`/health`)
